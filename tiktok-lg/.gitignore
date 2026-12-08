@@ -1,0 +1,6 @@
+.work/
+snaps/
+render.log
+out/v1_video.mp4
+out/v1_final.mp4
+audio/*.wav
