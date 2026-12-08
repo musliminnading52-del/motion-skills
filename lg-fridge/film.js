@@ -28,15 +28,19 @@ const load = (i, tries = 4) => {
   return rec.p;
 };
 async function ensure(t) {
+  await Promise.all([load(fidx(t)), load(fidx(t + 1 / 60))]);
+}
+function evict(t) {
   const a = fidx(t), b = fidx(t + 1 / 60);
-  await Promise.all([load(a), load(b)]);
   for (const [k, r] of FR) if (k < a - 4 || k > b + 30) { if (r.ok && r.im.close) r.im.close(); FR.delete(k); }
 }
-let rawSeek = null;
+let rawSeek = null, seekQueue = Promise.resolve();
 Object.defineProperty(window, 'seek', {
   configurable: true,
   set(fn) { rawSeek = fn; },
-  get() { return rawSeek && (async (t) => { await ensure(t + 0.5 / 60); rawSeek(t); }); },
+  // Seeks are queued: the harness's own first seek can overlap the renderer's, and one seek's
+  // eviction must never free frames another is about to draw.
+  get() { return rawSeek && ((t) => (seekQueue = seekQueue.then(async () => { await ensure(t + 0.5 / 60); rawSeek(t); evict(t + 0.5 / 60); }))); },
 });
 const frameAt = (t) => { const r = FR.get(fidx(t)); if (r && r.ok) return r.im; const q = FR.get(fidx(t) - 1); return q && q.ok ? q.im : null; };
 

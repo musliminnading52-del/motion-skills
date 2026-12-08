@@ -28,77 +28,86 @@ const load = (i, tries = 4) => {
   return rec.p;
 };
 async function ensure(t) {
+  await Promise.all([load(fidx(t)), load(fidx(t + 1 / 60))]);
+}
+function evict(t) {
   const a = fidx(t), b = fidx(t + 1 / 60);
-  await Promise.all([load(a), load(b)]);
   for (const [k, r] of FR) if (k < a - 4 || k > b + 30) { if (r.ok && r.im.close) r.im.close(); FR.delete(k); }
 }
-let rawSeek = null;
+let rawSeek = null, seekQueue = Promise.resolve();
 Object.defineProperty(window, 'seek', {
   configurable: true,
   set(fn) { rawSeek = fn; },
-  get() { return rawSeek && (async (t) => { await ensure(t + 0.5 / 60); rawSeek(t); }); },
+  // Seeks are queued: the harness's own first seek can overlap the renderer's, and one seek's
+  // eviction must never free frames another is about to draw.
+  get() { return rawSeek && ((t) => (seekQueue = seekQueue.then(async () => { await ensure(t + 0.5 / 60); rawSeek(t); evict(t + 0.5 / 60); }))); },
 });
 const frameAt = (t) => { const r = FR.get(fidx(t)); if (r && r.ok) return r.im; const q = FR.get(fidx(t) - 1); return q && q.ok ? q.im : null; };
 
 // ------------------------------------------------------------------ edit (seconds on the timeline)
 // [start, end, push-in from, to, focal x, focal y, look]
 const CUTS = [
-  [0.0, 3.4, 1.05, 1.16, 0.5, 0.45, 'hook'],     // C4 front
-  [3.4, 6.8, 1.12, 1.02, 0.5, 0.45, 'hook'],     // C8 both doors open wide
-  [6.8, 15.6, 1.02, 1.16, 0.5, 0.45, 'problem'], // C4 front, slowed + grey
-  [15.6, 18.0, 1.16, 1.05, 0.5, 0.45, 'sol'],    // C6 side-by-side interior
-  [18.0, 20.4, 1.04, 1.12, 0.5, 0.50, 'sol'],    // C4 fridge interior
-  [20.4, 22.0, 1.10, 1.02, 0.5, 0.50, 'sol'],    // C7 tall door open
-  [22.0, 24.7, 1.04, 1.14, 0.5, 0.45, 'sol'],    // C3 shelves
-  [24.7, 27.4, 1.06, 1.16, 0.4, 0.40, 'sol'],    // C1 Efficient Energy Saving label
-  [27.4, 29.0, 1.10, 1.02, 0.5, 0.40, 'sol'],    // C2 10-year badge
-  [29.0, 33.6, 1.02, 1.12, 0.5, 0.50, 'price'],  // C4 both doors open
-  [33.6, 40.0, 1.15, 1.25, 0.5, 0.50, 'cta'],    // C8, blurred under the end card
+  [0.0, 3.4, 1.04, 1.12, 0.5, 0.45, 'hook'],      // C4 front: intro, Nurul Jannah
+  [3.4, 6.8, 1.12, 1.02, 0.5, 0.45, 'hook'],      // C8 both doors open wide (664L)
+  [6.8, 9.0, 1.04, 1.12, 0.5, 0.50, 'hook'],      // C4 interior (RM53)
+  [9.0, 17.2, 1.02, 1.16, 0.5, 0.45, 'problem'],  // C4 front, slowed + grey
+  [17.2, 19.0, 1.16, 1.05, 0.5, 0.45, 'sol'],     // C6 side-by-side interior
+  [19.0, 20.2, 1.04, 1.10, 0.5, 0.50, 'sol'],     // C4 fridge interior
+  [20.2, 21.7, 1.10, 1.02, 0.5, 0.50, 'sol'],     // C7 tall door open
+  [21.7, 24.55, 1.04, 1.14, 0.5, 0.45, 'sol'],    // C3 shelves
+  [24.55, 27.25, 1.06, 1.16, 0.4, 0.40, 'sol'],   // C1 Efficient Energy Saving label
+  [27.25, 28.85, 1.10, 1.02, 0.5, 0.40, 'sol'],   // C2 10-year badge
+  [28.85, 33.6, 1.02, 1.12, 0.5, 0.50, 'price'],  // C4 both doors open
+  [33.6, 40.0, 1.15, 1.25, 0.5, 0.50, 'cta'],     // C8, blurred under the end card
 ];
 
 // Every accent: [beat, label, sfx, opts]
 const HITS = [
   [B(0.0), 'open', 'impact'],
-  [B(1.66), '664L', 'thud', { pitch: 70 }],
+  [B(0.33), 'hai', 'pop', { pitch: 'A5' }],
+  [B(1.2), 'name', 'pop', { pitch: 'D6' }],
+  [B(2.38), 'title card', 'tick'],
   [B(3.4), 'cut doors', 'whoosh', { len: 0.35 }],
-  [B(4.06), 'RM53', 'coins'],
-  [B(5.98), 'biar betul', 'boing', { pitch: 'A4', to: 'E5' }],
-  [B(6.8), 'into problem', 'sub', { len: 0.8 }],
-  [B(8.3), 'x1', 'click'],
-  [B(9.5), 'x2', 'click'],
-  [B(11.02), 'x3', 'click'],
-  [B(13.98), 'x4', 'thud'],
-  [B(14.2), 'riser', 'riser', { len: 1.4 }],
-  [B(15.6), 'solution', 'impact'],
-  [B(16.5), 'title', 'whoosh', { len: 0.4, from: 600, to: 2400 }],
-  [B(18.0), 'cut interior', 'whoosh', { len: 0.3, from: 2400, to: 700 }],
-  [B(20.4), 'cut door', 'whoosh', { len: 0.3 }],
-  [B(20.54), 'card space', 'pop', { pitch: 'C6' }],
-  [B(22.0), 'cut shelves', 'whoosh', { len: 0.3, from: 2400, to: 700 }],
-  [B(22.06), 'card linear', 'pop', { pitch: 'D6' }],
-  [B(24.7), 'cut label', 'whoosh', { len: 0.3 }],
-  [B(24.78), 'card inverter', 'pop', { pitch: 'E6' }],
-  [B(27.4), 'cut badge', 'click'],
-  [B(27.58), '10 tahun', 'bell', { pitch: 'G5' }],
-  [B(29.0), 'price cut', 'impact'],
-  [B(31.02), 'RM53 lands', 'coins'],
-  [B(32.34), '12 bulan', 'bell', { pitch: 'A5' }],
+  [B(4.9), '664L', 'thud', { pitch: 70 }],
+  [B(6.8), 'cut interior', 'whoosh', { len: 0.3, from: 2400, to: 700 }],
+  [B(7.11), 'RM53', 'coins'],
+  [B(9.0), 'into problem', 'sub', { len: 0.8 }],
+  [B(10.08), 'x1', 'click'],
+  [B(11.22), 'x2', 'click'],
+  [B(12.75), 'x3', 'click'],
+  [B(15.49), 'x4', 'thud'],
+  [B(15.8), 'riser', 'riser', { len: 1.4 }],
+  [B(17.2), 'solution', 'impact'],
+  [B(17.85), 'title', 'whoosh', { len: 0.4, from: 600, to: 2400 }],
+  [B(19.0), 'cut interior', 'whoosh', { len: 0.3, from: 2400, to: 700 }],
+  [B(20.2), 'cut door', 'whoosh', { len: 0.3 }],
+  [B(20.21), 'card space', 'pop', { pitch: 'C6' }],
+  [B(21.7), 'cut shelves', 'whoosh', { len: 0.3, from: 2400, to: 700 }],
+  [B(21.74), 'card linear', 'pop', { pitch: 'D6' }],
+  [B(24.55), 'cut label', 'whoosh', { len: 0.3 }],
+  [B(24.59), 'card inverter', 'pop', { pitch: 'E6' }],
+  [B(27.25), 'cut badge', 'click'],
+  [B(27.3), '10 tahun', 'bell', { pitch: 'G5' }],
+  [B(28.85), 'price cut', 'impact'],
+  [B(30.8), 'RM53 lands', 'coins'],
+  [B(32.14), '12 bulan', 'bell', { pitch: 'A5' }],
   [B(33.6), 'cta', 'impact'],
-  [B(34.98), '019', 'type', { len: 0.6 }],
-  [B(36.06), '899', 'type', { len: 0.6 }],
-  [B(37.26), '7187', 'type', { len: 0.8 }],
+  [B(34.8), '019', 'type', { len: 0.6 }],
+  [B(35.91), '899', 'type', { len: 0.6 }],
+  [B(37.2), '7187', 'type', { len: 0.8 }],
   [B(38.6), 'cta bell', 'bell', { pitch: 'D6' }],
 ];
 
 // Subtitles, in the VO's own timing (+0.3 s offset of audio/vo.wav)
 const SUBS = [
-  [0.43, 'Peti sejuk Side by Side'], [1.66, '664 liter...'], [3.74, 'cuma RM53 sebulan?'], [5.98, 'Biar betul?'],
-  [7.26, 'Peti sejuk lama asyik tak muat,'], [9.5, 'makanan cepat rosak,'], [11.02, 'bil elektrik pula mencanak.'],
-  [12.86, 'Nak beli baru,'], [13.98, 'harga beribu-ribu.'],
-  [15.79, 'Kenalkan LG Side by Side'], [17.66, '664 liter,'], [19.34, 'Prime Silver.'],
-  [20.54, 'Ruang super luas!'], [22.06, 'LinearCooling jaga makanan'], [23.5, 'segar lebih lama.'],
-  [24.78, 'Smart Inverter Compressor,'], [26.3, 'jimat elektrik,'], [27.18, 'dengan jaminan 10 tahun.'],
-  [29.1, 'Dengan LG Subscribe,'], [30.3, 'cuma RM53 sebulan'], [32.06, 'untuk 12 bulan pertama!'],
+  [0.33, 'Hai, saya Nurul Jannah'], [2.38, 'dari LG Subscribe!'],
+  [3.65, 'Peti sejuk Side by Side'], [4.9, '664 liter,'], [6.8, 'cuma RM53 sebulan?'],
+  [9.01, 'Peti sejuk lama asyik tak muat,'], [11.22, 'makanan cepat rosak,'], [12.75, 'bil elektrik pula mencanak.'],
+  [14.5, 'Nak beli baru,'], [15.49, 'harga beribu-ribu.'],
+  [17.2, 'Kenalkan LG Side by Side,'], [19.07, 'Prime Silver.'],
+  [20.21, 'Ruang super luas!'], [21.74, 'LinearCooling jaga makanan'], [23.11, 'segar lebih lama.'],
+  [24.59, 'Smart Inverter Compressor,'], [25.96, 'jimat elektrik,'], [26.89, 'dengan jaminan 10 tahun.'],
+  [28.86, 'Dengan LG Subscribe,'], [30.08, 'cuma RM53 sebulan'], [31.83, 'untuk 12 bulan pertama!'],
   [33.6, null],
 ];
 
@@ -122,7 +131,7 @@ function footage(ctx, t) {
   cover(ctx, im, -20, -20, W + 40, H + 40, { fx, fy, zoom: z });
   ctx.restore();
   // colour comes back across the solution cut
-  if (look === 'sol' && t < 16.2) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - prog(t, 15.6, 16.2))})`; ctx.fillRect(0, 0, W, H); }
+  if (look === 'sol' && t < 17.8) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - prog(t, 17.2, 17.8))})`; ctx.fillRect(0, 0, W, H); }
   // legibility: top + bottom shade
   let g = ctx.createLinearGradient(0, 0, 0, H * 0.45);
   g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -220,66 +229,63 @@ function subtitle(ctx, t) {
 
 // ------------------------------------------------------------------ scenes
 function hook(ctx, t) {
-  pill(ctx, 'LG SUBSCRIBE', S.x, 270, 0.15, 6.6, t);
+  // intro: Nurul Jannah introduces herself
+  if (t < 3.6) {
+    kinetic(ctx, 'Hai!', S.x - 6, 560, 230, C.paper, 0.25, 3.2, t, { stagger: 0.05, stroke: true });
+    kinetic(ctx, 'Saya', S.x, 680, 80, C.paper, 0.85, 3.2, t, { fam: UI, weight: 700, track: 0, stroke: true });
+    kinetic(ctx, 'Nurul Jannah', S.x, 810, 120, C.paper, 1.15, 3.2, t, { stagger: 0.025, stroke: true });
+    pill(ctx, 'LG SUBSCRIBE MANAGER', S.x, 860, 2.3, 3.2, t, { size: 40 });
+  }
+  pill(ctx, 'LG SUBSCRIBE', S.x, 270, 3.45, 8.85, t);
   // 664L slams in
   const sz = 330;
-  const q = 0.05 * wobble(B(t - 1.66), 2.6, 5);
+  const q = 0.05 * wobble(B(t - 4.9), 2.6, 5);
   ctx.save(); ctx.translate(S.x, 700); ctx.scale(1 + q, 1 - q); ctx.translate(-S.x, -700);
-  kinetic(ctx, '664L', S.x - 8, 700, sz, C.paper, 1.56, 3.25, t, { stagger: 0.05 });
+  kinetic(ctx, '664L', S.x - 8, 700, sz, C.paper, 4.8, 6.6, t, { stagger: 0.05 });
   ctx.restore();
-  kinetic(ctx, 'Side by Side', S.x, 800, 64, C.paper, 0.6, 3.25, t, { fam: UI, weight: 700, track: 0 });
+  kinetic(ctx, 'Side by Side', S.x, 800, 64, C.paper, 3.75, 6.6, t, { fam: UI, weight: 700, track: 0 });
   // RM53 /bulan?
-  if (t > 3.5) {
-    const w = kinetic(ctx, 'RM53', S.x - 6, 660, 300, C.paper, 3.95, 6.65, t, { stagger: 0.05 });
-    kinetic(ctx, '/bulan?', S.x + 4, 780, 96, C.paper, 4.6, 6.65, t, { stagger: 0.03 });
-    // accent underline sweeps
-    const u = E.outQuint(prog(t, 4.3, 4.75)), out = prog(t, 6.6, 6.8);
+  if (t > 6.85) {
+    const w = kinetic(ctx, 'RM53', S.x - 6, 660, 300, C.paper, 7.0, 8.85, t, { stagger: 0.05 });
+    kinetic(ctx, '/bulan?', S.x + 4, 780, 96, C.paper, 7.6, 8.85, t, { stagger: 0.03 });
+    const u = E.outQuint(prog(t, 7.4, 7.85)), out = prog(t, 8.8, 9.0);
     if (u > 0 && out < 1) { ctx.fillStyle = C.accent; ctx.fillRect(S.x + w * out, 690, (w + 20) * u * (1 - out), 22); }
-  }
-  // Betul ke ni?
-  if (t > 5.8) {
-    const k = sp(t, 5.98, SPRING.wobbly);
-    ctx.save(); ctx.translate(W - S.x - 170, 1080); ctx.rotate(-0.12 + 0.25 * wobble(B(t - 5.98), 2, 4)); ctx.scale(k, k);
-    ctx.beginPath(); ctx.arc(0, 0, 150, 0, M.TAU); ctx.fillStyle = C.accent; ctx.fill();
-    text(ctx, 'Biar', 0, -12, font(66, 900, DISPLAY), C.paper, 'center');
-    text(ctx, 'betul?', 0, 60, font(66, 900, DISPLAY), C.paper, 'center');
-    ctx.restore();
   }
 }
 
 function problemScene(ctx, t) {
-  if (t < 15.8) {
+  if (t < 17.4) {
     ctx.save();
-    if (t > 13.98 && t < 14.7) shake(ctx, B(t), B(13.98), 14);
-    pill(ctx, 'MASALAH', S.x, 270, 6.85, 15.35, t, { bg: C.paper, fg: C.accent });
-    problem(ctx, 'Asyik tak muat', 520, 8.3, 15.35, t);
-    problem(ctx, 'Makanan cepat rosak', 680, 9.5, 15.35, t);
-    problem(ctx, 'Bil elektrik mencanak', 840, 11.02, 15.35, t);
-    problem(ctx, 'Harga beribu-ribu', 1000, 13.98, 15.35, t);
+    if (t > 15.49 && t < 16.2) shake(ctx, B(t), B(15.49), 14);
+    pill(ctx, 'MASALAH', S.x, 270, 9.05, 16.95, t, { bg: C.paper, fg: C.accent });
+    problem(ctx, 'Asyik tak muat', 520, 10.08, 16.95, t);
+    problem(ctx, 'Makanan cepat rosak', 680, 11.22, 16.95, t);
+    problem(ctx, 'Bil elektrik mencanak', 840, 12.75, 16.95, t);
+    problem(ctx, 'Harga beribu-ribu', 1000, 15.49, 16.95, t);
     ctx.restore();
   }
 }
 
 function solution(ctx, t) {
-  pill(ctx, 'PENYELESAIAN', S.x, 270, 15.65, 20.1, t);
-  kinetic(ctx, 'LG Side', S.x, 520, 150, C.paper, 16.5, 20.1, t, { stroke: true });
-  kinetic(ctx, 'by Side', S.x, 670, 150, C.paper, 16.85, 20.1, t, { stroke: true });
-  if (t > 17.6 && t < 20.6) {
-    const k = sp(t, 17.66, SPRING.bouncy), out = E.inBack(prog(t, 20.1, 20.45));
+  pill(ctx, 'PENYELESAIAN', S.x, 270, 17.25, 20.0, t);
+  kinetic(ctx, 'LG Side', S.x, 520, 150, C.paper, 17.85, 20.0, t, { stroke: true });
+  kinetic(ctx, 'by Side', S.x, 670, 150, C.paper, 18.2, 20.0, t, { stroke: true });
+  if (t > 18.4 && t < 20.5) {
+    const k = sp(t, 18.5, SPRING.bouncy), out = E.inBack(prog(t, 20.0, 20.35));
     ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(S.x, 730 + out * 200); ctx.scale(k, k);
     rrect(ctx, 0, 0, 230, 104, 20); ctx.fillStyle = C.accent; ctx.fill();
     text(ctx, '664L', 115, 76, font(70, 900, DISPLAY), C.paper, 'center');
     ctx.restore();
   }
-  kinetic(ctx, 'Prime Silver', S.x + 254, 805, 50, C.paper, 19.34, 20.1, t, { fam: UI, weight: 700, track: 0, stroke: true });
+  kinetic(ctx, 'Prime Silver', S.x + 254, 805, 50, C.paper, 19.07, 20.0, t, { fam: UI, weight: 700, track: 0, stroke: true });
 
-  card(ctx, 'Ruang super luas', 'Muat semua barang dapur', 1080, 20.54, 21.9, t, '01');
-  card(ctx, 'LinearCooling', 'Makanan segar lebih lama', 1080, 22.06, 24.6, t, '02');
-  card(ctx, 'Smart Inverter', 'Jimat elektrik', 1080, 24.78, 27.3, t, '03');
+  card(ctx, 'Ruang super luas', 'Muat semua barang dapur', 1080, 20.21, 21.6, t, '01');
+  card(ctx, 'LinearCooling', 'Makanan segar lebih lama', 1080, 21.74, 24.2, t, '02');
+  card(ctx, 'Smart Inverter', 'Jimat elektrik', 1080, 24.59, 27.15, t, '03');
   // 10-year warranty stamp over the badge shot
-  if (t > 27.4 && t < 29.2) {
-    const k = sp(t, 27.58, SPRING.wobbly), out = E.inCubic(prog(t, 28.85, 29.1));
-    ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(W - S.x - 150, 1250); ctx.rotate(-0.1 + 0.2 * wobble(B(t - 27.58), 2, 4)); ctx.scale(k, k);
+  if (t > 27.2 && t < 29.0) {
+    const k = sp(t, 27.3, SPRING.wobbly), out = E.inCubic(prog(t, 28.6, 28.85));
+    ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(W - S.x - 150, 1250); ctx.rotate(-0.1 + 0.2 * wobble(B(t - 27.3), 2, 4)); ctx.scale(k, k);
     ctx.beginPath(); ctx.arc(0, 0, 150, 0, M.TAU); ctx.fillStyle = C.accent; ctx.fill();
     text(ctx, 'Jaminan', 0, -50, font(48, 700, UI), C.paper, 'center');
     text(ctx, '10 tahun', 0, 30, font(78, 900, DISPLAY), C.paper, 'center');
@@ -289,24 +295,24 @@ function solution(ctx, t) {
 }
 
 function price(ctx, t) {
-  pill(ctx, 'LG SUBSCRIBE', S.x, 270, 29.1, 33.45, t);
-  kinetic(ctx, 'cuma', S.x, 460, 80, C.paper, 30.3, 33.45, t, { fam: UI, weight: 700, track: 0, stroke: true });
+  pill(ctx, 'LG SUBSCRIBE', S.x, 270, 28.9, 33.45, t);
+  kinetic(ctx, 'cuma', S.x, 460, 80, C.paper, 30.0, 33.45, t, { fam: UI, weight: 700, track: 0, stroke: true });
   // RM + number counting to 60
-  const k = sp(t, 31.02, SPRING.bouncy), out = E.inBack(prog(t, 33.45, 33.75));
+  const k = sp(t, 30.8, SPRING.bouncy), out = E.inBack(prog(t, 33.45, 33.75));
   if (k > 0 && out < 1) {
-    const n = Math.round(53 * E.outExpo(prog(t, 30.62, 31.1)));
+    const n = Math.round(53 * E.outExpo(prog(t, 30.35, 30.85)));
     const f = font(380, 900, DISPLAY);
-    ctx.save(); ctx.translate(S.x, 900 + out * 700); const q = 0.05 * wobble(B(t - 31.02), 2.4, 5); ctx.scale(1 + q, 1 - q);
+    ctx.save(); ctx.translate(S.x, 900 + out * 700); const q = 0.05 * wobble(B(t - 30.8), 2.4, 5); ctx.scale(1 + q, 1 - q);
     ctx.font = f; ctx.lineWidth = 30; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineJoin = 'round';
     ctx.globalAlpha = clamp(k * 2);
     text(ctx, 'RM', 4, -322, font(100, 900, DISPLAY), C.paper);
     ctx.strokeText(String(n), 0, 0); text(ctx, String(n), 0, 0, f, C.paper);
     ctx.restore();
   }
-  kinetic(ctx, 'sebulan', S.x, 1030, 110, C.paper, 31.5, 33.45, t, { stroke: true });
+  kinetic(ctx, 'sebulan', S.x, 1030, 110, C.paper, 31.26, 33.45, t, { stroke: true });
   // 12 bulan pertama badge
-  if (t > 32.2 && t < 33.8) {
-    const kk = sp(t, 32.34, SPRING.wobbly), o2 = E.inCubic(prog(t, 33.45, 33.75));
+  if (t > 32.0 && t < 33.8) {
+    const kk = sp(t, 32.14, SPRING.wobbly), o2 = E.inCubic(prog(t, 33.45, 33.75));
     ctx.save(); ctx.globalAlpha = 1 - o2; ctx.translate(S.x, 1090); ctx.rotate(-0.04 * (1 - kk)); ctx.scale(kk, kk);
     rrect(ctx, 0, 0, 610, 120, 24); ctx.fillStyle = C.accent; ctx.fill();
     text(ctx, '12 bulan pertama', 305, 82, font(64, 900, DISPLAY), C.paper, 'center');
@@ -329,7 +335,7 @@ function cta(ctx, t) {
     const y = 920, h = 200;
     ctx.save(); ctx.translate(S.x, y + (1 - bk) * 120); ctx.globalAlpha = clamp(bk * 1.5);
     rrect(ctx, 0, 0, S.w, h, 34); ctx.fillStyle = C.accent; ctx.fill();
-    const groups = [['019', 34.98], [' 899', 36.06], [' 7187', 37.26]];
+    const groups = [['019', 34.8], [' 899', 35.91], [' 7187', 37.2]];
     let str = '';
     for (const [g, g0] of groups) {
       const n = Math.floor(clamp((t - g0) / 0.18, 0, g.length) + (t >= g0 ? 1 : 0));
@@ -367,9 +373,9 @@ M.film({
   samples: 8,
   draw(ctx, u, t) {
     const look = footage(ctx, t);
-    if (t < 6.8) hook(ctx, t);
-    else if (t < 15.6) problemScene(ctx, t);
-    else if (t < 29.0) solution(ctx, t);
+    if (t < 9.0) hook(ctx, t);
+    else if (t < 17.2) problemScene(ctx, t);
+    else if (t < 28.85) solution(ctx, t);
     else if (t < 33.6) price(ctx, t);
     if (t >= 33.6) cta(ctx, t);
     subtitle(ctx, t);
