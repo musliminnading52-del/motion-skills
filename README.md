@@ -96,3 +96,19 @@ MIT — use them freely.
 ---
 
 Built by **[iart.ai](https://www.iart.ai/?utm_source=github&utm_medium=readme&utm_campaign=motion-skills&utm_content=footer)**, the AI motion agent — describe it in a prompt, or point it at a CSV or brand kit, and get editable, on-brand motion graphics with exact text and numbers.
+
+## Bonus plugin: Awesome Opencode catalog
+
+Search the [Awesome Opencode](https://github.com/awesome-opencode/awesome-opencode) list (CC0) from Claude Code:
+
+```
+/plugin install awesome-opencode --marketplace musliminnading52-del/motion-skills
+```
+
+## Bonus plugin: Awesome Claude Video Skills catalog
+
+Search the [Awesome Claude Video Skills](https://github.com/zhuyansen/awesome-claude-video-skills) list (641 video skills, CC0) from Claude Code:
+
+```
+/plugin install awesome-claude-video-skills --marketplace musliminnading52-del/motion-skills
+```
