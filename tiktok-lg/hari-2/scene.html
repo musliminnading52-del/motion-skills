@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'HT';font-weight:800;src:url(fonts/inter-tight-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#fff;font-family:'Inter',sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:50px;width:980px;top:1690px;text-align:center;font:700 58px/1.12 'Inter';color:#fff;visibility:hidden;
+ text-shadow:-4px -4px 0 #222,4px -4px 0 #222,-4px 4px 0 #222,4px 4px 0 #222,0 -4px 0 #222,0 5px 0 #222,-4px 0 0 #222,4px 0 0 #222}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
+<span style="position:absolute;left:-999px;font:800 20px HT">x</span><span style="position:absolute;left:-999px;font:700 20px Inter">x</span>
+<img id="hero" style="display:none" src="__HERO__"><img id="wt" style="display:none" src="__WT__">
+<canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div></div>
+<script>
+const SPEC = __SPEC__;
+const cv = document.getElementById('c'), X = cv.getContext('2d'), capEl = document.getElementById('cap');
+const HERO = document.getElementById('hero'), WT = document.getElementById('wt');
+const W = 1080, H = 1920, FLOOR = 1560, INK = '#222', RED = '#d5352b', GREEN = '#1f9d55';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const backOut = (x) => { x = clamp(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const pop = (t, t0, d = 0.35) => (t < t0 ? 0 : backOut((t - t0) / d));
+const pulse = (t, t0, d = 0.25) => { const x = (t - t0) / d; return x < 0 || x > 1 ? 0 : Math.sin(Math.PI * x); };
+const win = (t, a, b, f = 0.25) => smooth((t - a) / f) * (1 - smooth((t - (b - f)) / f));
+function rr(x, y, w, h, r) { X.beginPath(); X.roundRect(x, y, w, h, r); }
+function fs(fill, lw = 5) { if (fill) { X.fillStyle = fill; X.fill(); } if (lw) { X.lineWidth = lw; X.strokeStyle = INK; X.lineJoin = 'round'; X.stroke(); } }
+function sprite(img, cx, foot, h, rot = 0, flip = 1, sy = 1) { const w = h * img.naturalWidth / img.naturalHeight; X.save(); X.translate(cx, foot); X.rotate(rot); X.scale(flip, sy); X.drawImage(img, -w / 2, -h, w, h); X.restore(); return w; }
+function shadow(cx, y, w, a = 0.14) { X.fillStyle = `rgba(0,0,0,${a})`; X.beginPath(); X.ellipse(cx, y + 6, w / 2, 16, 0, 0, 7); X.fill(); }
+function txt(s, x, y, size, col = INK, align = 'center', weight = 800, font = 'HT') { X.font = `${weight} ${size}px '${font}'`; X.textAlign = align; X.fillStyle = col; X.textBaseline = 'alphabetic'; X.fillText(s, x, y); }
+function tag(s, x, y, size, sc, bg = '#fff', fg = INK) { if (sc <= 0.01) return; X.save(); X.translate(x, y); X.scale(sc, sc); X.font = `800 ${size}px 'HT'`; const w = X.measureText(s).width + 44, h = size + 28; rr(-w / 2, -h / 2, w, h, 14); fs(bg, 4); txt(s, 0, size * 0.36, size, fg); X.restore(); }
+function check(x, y, r, sc) { if (sc <= 0.01) return; X.save(); X.translate(x, y); X.scale(sc, sc); X.beginPath(); X.arc(0, 0, r, 0, 7); fs(GREEN, 4); X.strokeStyle = '#fff'; X.lineWidth = r * 0.22; X.lineCap = 'round'; X.lineJoin = 'round'; X.beginPath(); X.moveTo(-r * 0.45, 0); X.lineTo(-r * 0.1, r * 0.35); X.lineTo(r * 0.5, -r * 0.35); X.stroke(); X.restore(); }
+function qmark(x, y, sc, rot = 0) { if (sc <= 0.01) return; X.save(); X.translate(x, y); X.rotate(rot); X.scale(sc, sc); txt('?', 0, 40, 120, RED, 'center', 800); X.restore(); }
+// headline: small line + big line made of [text,color] parts
+function headline(t, a, b, small, parts) {
+  const k = win(t, a, b, 0.3); if (k <= 0.01) return; const p = pop(t, a, 0.45);
+  X.save(); X.globalAlpha = k; X.translate(0, (1 - p) * 40);
+  txt(small, 70, 290, 62, '#555', 'left', 800);
+  let fsz = 130; X.font = `800 ${fsz}px 'HT'`; const tw = parts.reduce((a, [s]) => a + X.measureText(s).width, 0); if (tw > 940) fsz = Math.floor(fsz * 940 / tw);
+  let x = 70; X.font = `800 ${fsz}px 'HT'`; X.textAlign = 'left';
+  for (const [s, c] of parts) { X.fillStyle = c; X.fillText(s, x, 420); x += X.measureText(s).width; }
+  X.restore();
+}
+// scoreboard
+function scoreboard(t, a, scoreFn) {
+  const k = pop(t, a, 0.4); if (k <= 0.01) return; const [x, l] = scoreFn(t);
+  X.save(); X.translate(W / 2, 130); X.scale(k, k);
+  rr(-330, -48, 660, 96, 48); fs('#fff', 5);
+  txt('Jenama X', -170, 14, 40, '#666'); txt(String(x), -50, 18, 52, INK);
+  X.fillStyle = '#ccc'; X.fillRect(-2, -26, 4, 52);
+  txt(String(l), 50, 18, 52, RED); txt('LG', 170, 14, 44, RED);
+  X.restore();
+}
+// shapes
+function genericWasher(x, foot, w, h, a = 1, lab = true, kind = 'washer') {
+  X.save(); X.globalAlpha = a; rr(x - w / 2, foot - h, w, h, 10); fs('#fff', 5);
+  X.fillStyle = '#e6eaf0'; X.fillRect(x - w / 2 + 5, foot - h + 5, w - 10, h * 0.14);
+  X.beginPath(); X.arc(x, foot - h * 0.5, w * 0.34, 0, 7); fs(kind === 'washer' ? '#9fb3c8' : '#c9b79c', 5);
+  X.beginPath(); X.arc(x, foot - h * 0.5, w * 0.22, 0, 7); fs('#f4f7fb', 3);
+  if (lab) txt('Jenama X', x, foot + 44, 30, '#666');
+  X.restore();
+}
+function dashedBox(x0, x1, y, k, col = '#888') { if (k <= 0.01) return; X.save(); X.globalAlpha = k; X.setLineDash([16, 12]); X.strokeStyle = col; X.lineWidth = 5; X.strokeRect(x0, y - 8, x1 - x0, 26); X.restore(); }
+function arrow(x0, y0, x1, y1, k, col = INK) { if (k <= 0.01) return; const xe = lerp(x0, x1, k), ye = lerp(y0, y1, k); X.strokeStyle = col; X.lineWidth = 8; X.lineCap = 'round'; X.beginPath(); X.moveTo(x0, y0); X.lineTo(xe, ye); X.stroke(); if (k > 0.85) { const an = Math.atan2(y1 - y0, x1 - x0); X.fillStyle = col; X.beginPath(); X.moveTo(x1, y1); X.lineTo(x1 - 30 * Math.cos(an - 0.5), y1 - 30 * Math.sin(an - 0.5)); X.lineTo(x1 - 30 * Math.cos(an + 0.5), y1 - 30 * Math.sin(an + 0.5)); X.fill(); } }
+function shirt(x, y, s, col, rot = 0) { X.save(); X.translate(x, y); X.rotate(rot); X.scale(s, s); X.beginPath(); X.moveTo(-40, -50); X.lineTo(-90, -20); X.lineTo(-70, 10); X.lineTo(-45, -5); X.lineTo(-45, 60); X.lineTo(45, 60); X.lineTo(45, -5); X.lineTo(70, 10); X.lineTo(90, -20); X.lineTo(40, -50); X.quadraticCurveTo(0, -30, -40, -50); X.closePath(); fs(col, 5 / s); X.restore(); }
+function sparkle(x, y, r, k, col = '#f5b82e') { if (k <= 0.01) return; X.save(); X.translate(x, y); X.rotate(k * 1.5); X.scale(k, k); X.fillStyle = col; X.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rad = i % 2 ? r * 0.3 : r; X.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } X.closePath(); X.fill(); X.restore(); }
+function iconBtn(kind, x, y, sc) {
+  if (sc <= 0.01) return; X.save(); X.translate(x, y); X.scale(sc, sc); X.beginPath(); X.arc(0, 0, 70, 0, 7); fs(kind === 'f' ? '#e8326e' : kind === 's' ? '#2d9cdb' : '#d5352b', 5);
+  X.fillStyle = '#fff'; X.strokeStyle = '#fff';
+  if (kind === 'l') { X.beginPath(); X.moveTo(0, 30); X.bezierCurveTo(-60, -10, -30, -50, 0, -20); X.bezierCurveTo(30, -50, 60, -10, 0, 30); X.fill(); }
+  else if (kind === 's') { X.lineWidth = 12; X.lineCap = 'round'; X.beginPath(); X.moveTo(-30, 10); X.lineTo(30, -20); X.lineTo(10, 30); X.lineTo(5, 5); X.lineTo(30, -20); X.stroke(); }
+  else { X.lineWidth = 12; X.lineCap = 'round'; X.beginPath(); X.moveTo(-25, 0); X.lineTo(25, 0); X.moveTo(0, -25); X.lineTo(0, 25); X.stroke(); X.beginPath(); X.arc(-22, -30, 0, 0, 7); }
+  X.restore();
+}
+function labelUnder(s, x, y, k) { if (k <= 0.01) return; X.save(); X.globalAlpha = clamp(k); txt(s, x, y, 34, '#555'); X.restore(); }
+function bg(t) {
+  const g = X.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, '#f1f5fa'); g.addColorStop(0.6, '#ffffff'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.fillStyle = '#eeeae2'; X.fillRect(0, FLOOR, W, H - FLOOR); X.fillStyle = '#d9d3c6'; X.fillRect(0, FLOOR, W, 5);
+}
+function setCap(t) { let s = ''; for (const [a, b, c] of SPEC.caps) if (t >= a && t < b) { s = c; break; } capEl.textContent = s; capEl.style.visibility = s ? 'visible' : 'hidden'; }
+function outro(t, t0, tFol, tTik) {
+  // hero big center, waving, follow/share/like + account card
+  const k = smooth((t - t0) / 0.5);
+  const hx = lerp(SPEC._hx || 300, 330, k), sway = Math.sin(t * 6) * 0.05;
+  shadow(hx, FLOOR, 260); sprite(HERO, hx, FLOOR, 620 + 20 * pulse(t, t0, 0.5), sway, 1);
+  const b = [['f', tFol], ['s', tFol + 0.7], ['l', tFol + 1.3]];
+  const pos = [[640, 880], [800, 880], [960, 880]];
+  b.forEach(([kd, tt], i) => iconBtn(kd, pos[i][0], pos[i][1], pop(t, tt, 0.35)));
+  [['FOLLOW', 0], ['SHARE', 1], ['LIKE', 2]].forEach(([s, i]) => labelUnder(s, pos[i][0], 1000, pop(t, b[i][1] + 0.1, 0.3)));
+  const kt = pop(t, tTik, 0.45); if (kt > 0.01) { X.save(); X.translate(740, 1260); X.scale(kt, kt); rr(-300, -130, 600, 260, 24); fs('#fff', 6); txt('TikTok', 0, -50, 46, '#555'); txt('LG Subscribe', 0, 20, 78, RED); txt('Kipmall Bangi', 0, 98, 78, INK); X.restore(); }
+}
+function rope(t, a, b) { const k = win(t, a, b, 0.3); if (k <= 0.01) return; X.save(); X.globalAlpha = k;
+  [[110, 1330], [970, 1330]].forEach(([x, y]) => { X.beginPath(); X.moveTo(x - 36, FLOOR); X.lineTo(x - 36, y); X.lineTo(x + 36, y); X.lineTo(x + 36, FLOOR); X.closePath(); fs('#c49a62', 5); });
+  X.strokeStyle = INK; X.lineWidth = 6; X.beginPath(); X.moveTo(146, 1330); X.lineTo(934, 1330); X.stroke(); X.restore(); }
+
+// ================= V3: Jenama X vs LG (washtower) =================
+function drawV3(t) {
+  bg(t); const WTX = 850, WTH = 860;
+  // hook: rope
+  if (t < 6.4) {
+    headline(t, 0.3, 6.0, 'Hari Ahad, bakul baju penuh.', [['DUA', RED], [' atau ', '#555'], ['SATU', RED], ['?', INK]]);
+    rope(t, 0.2, 6.2);
+    const wk = smooth((t - 0.6) / 4.6); const hx = lerp(170, 640, wk), sway = Math.sin(t * 5) * 0.07;
+    const k = win(t, 0.2, 6.2, 0.3); X.save(); X.globalAlpha = k; shadow(hx, 1330, 160, 0.1); sprite(HERO, hx, 1330, 520, sway); X.restore();
+    // two option tags on pillars
+    tag('2 MESIN', 110, 1230, 40, pop(t, 3.1, 0.35)); tag('1 MENARA', 970, 1230, 40, pop(t, 4.1, 0.35), RED, '#fff');
+    // basket
+    const bk = pop(t, 0.5, 0.4); if (bk > 0.01 && t < 6) { X.save(); X.globalAlpha = k; shirt(hx - 10, 1040 + 8 * Math.sin(t * 5), 0.6 * bk, '#7bc0e8', sway); X.restore(); }
+    sparkle(930, 1180, 40, pop(t, 4.6, 0.4) * (1 - smooth((t - 6) / 0.3)));
+  }
+  const inR = t >= 6.0 && t < 35.6;
+  if (inR) {
+    // scoreboard
+    scoreboard(t, 6.2, (tt) => [0, tt >= 25.4 ? 2 : (tt >= 14.5 ? 1 : 0)]);
+    const rk = (a, b, s, p) => headline(t, a, b, s, p);
+    rk(6.2, 17.0, 'PUSINGAN 1', [['RUANG', RED], ['?', INK]]);
+    rk(17.2, 26.4, 'PUSINGAN 2', [['PENGERING', RED], ['?', INK]]);
+    rk(26.6, 35.6, 'PUSINGAN 3', [['KAU ', INK], ['PILIH!', RED]]);
+    // ---- left: Jenama X
+    const jx = win(t, 6.2, 35.6, 0.4); const dim = (t > 17.2 && t < 26.4) ? 0.45 : 1;
+    X.save(); X.globalAlpha = jx * dim;
+    shadow(190, FLOOR, 220); shadow(395, FLOOR, 220);
+    genericWasher(190, FLOOR, 190, 300, 1, false, 'washer'); genericWasher(395, FLOOR, 190, 300, 1, false, 'dryer');
+    tag('Jenama X', 292, FLOOR - 350, 34, 1, '#fff', '#666'); X.restore();
+    // footprint markers
+    const f2 = pop(t, 10.6, 0.4) * win(t, 6.2, 17.0, 0.3);
+    if (f2 > 0.01) { X.save(); X.globalAlpha = f2; dashedBox(85, 500, FLOOR + 40, 1); tag('2 TEMPAT', 292, FLOOR + 90, 36, f2, '#fff'); X.restore(); }
+    // ---- right: WashTower (enters 11.2)
+    const wk = pop(t, 11.2, 0.6) * (t < 35.6 ? 1 : 0);
+    if (wk > 0.01) { shadow(WTX, FLOOR, 300); sprite(WT, WTX, FLOOR, WTH * wk, 0, 1);
+      const f1 = pop(t, 13.3, 0.4) * win(t, 6.2, 17.0, 0.3); if (f1 > 0.01) { X.save(); X.globalAlpha = f1; dashedBox(WTX - 160, WTX + 160, FLOOR + 40, 1, RED); tag('1 TEMPAT', WTX, FLOOR + 90, 36, f1, RED, '#fff'); X.restore(); }
+      tag('LG WashTower', WTX, FLOOR - WTH - 50, 38, pop(t, 11.7, 0.4)); }
+    check(WTX + 160, FLOOR - 690, 52, pop(t, 14.5, 0.35) * win(t, 14.3, 17.0, 0.2));
+    // hero: stands between
+    const hk = win(t, 6.2, 35.6, 0.4); let hx = 585, rot = Math.sin(t * 2) * 0.02;
+    if (t >= 26.6) rot = Math.sin(t * 3) * 0.06;
+    X.save(); X.globalAlpha = hk; shadow(hx, FLOOR, 200); sprite(HERO, hx, FLOOR, 540, rot); X.restore();
+    // round 2: smart pairing flow
+    if (t >= 17.2 && t < 26.6) {
+      const kk = win(t, 18.6, 26.2, 0.3);
+      X.save(); X.globalAlpha = kk;
+      tag('BASUH: Kapas', 270, 760, 42, pop(t, 19.0, 0.4), '#e8f3fb');
+      arrow(270, 830, 270, 940, smooth((t - 20.9) / 0.6));
+      tag('KERING: auto Kapas', 270, 1010, 42, pop(t, 21.6, 0.4), '#fff4e0');
+      sparkle(520, 970, 36, pop(t, 22.4, 0.4)); sparkle(40, 1060, 28, pop(t, 22.7, 0.4));
+      const pr = pulse(t, 24.1, 0.35); tag('START', 270, 1140, 54, pop(t, 23.9, 0.3) * (1 + 0.15 * pr), RED, '#fff');
+      X.restore();
+      check(WTX + 160, FLOOR - 690, 52, pop(t, 25.4, 0.35) * win(t, 25.2, 26.6, 0.2));
+    }
+    // round 3 labels
+    if (t >= 26.6) {
+      tag('A · 2 MESIN', 292, 1050, 56, pop(t, 31.6, 0.35) * (1 + 0.06 * Math.sin(t * 6)), '#fff');
+      tag('B · 1 MENARA', WTX, 560, 56, pop(t, 33.3, 0.35) * (1 + 0.06 * Math.sin(t * 6 + 1)), RED, '#fff');
+      qmark(585, FLOOR - 700, pop(t, 29.2, 0.35) * win(t, 29.0, 31.5, 0.2), Math.sin(t * 4) * 0.2);
+    }
+  }
+  if (t >= 35.8) { headline(t, 36.2, 44.0, 'TAG kawan yang selalu', [['LIPAT BAJU', RED]]); outro(t, 36.0, 40.9, 43.5); }
+}
+
+// ================= V4: AI membaca baju =================
+function drawV4(t) {
+  bg(t); const WTX = 830, WTH = 860;
+  const ent = pop(t, 6.0, 0.6);
+  if (t < 6.4) {
+    headline(t, 0.3, 6.2, 'Kau pernah', [['SALAH', RED], [' pilih setting?', INK]]);
+    const k = win(t, 0.2, 6.2, 0.3); X.save(); X.globalAlpha = k;
+    shadow(540, FLOOR, 240); sprite(HERO, 540, FLOOR, 640, Math.sin(t * 3) * 0.03);
+    // clothes pile
+    [[200, FLOOR - 40, '#7bc0e8', -0.2], [300, FLOOR - 70, '#e8a9c0', 0.1], [240, FLOOR - 110, '#f5d36b', -0.05]].forEach(([x, y, c, r], i) => shirt(x, y, 1.1 * pop(t, 0.5 + i * 0.25, 0.35), c, r));
+    qmark(430, 880, pop(t, 1.6, 0.3), -0.2); qmark(660, 820, pop(t, 2.0, 0.3), 0.2); qmark(800, 900, pop(t, 2.4, 0.3), 0.1);
+    X.restore();
+  }
+  if (t >= 6.0 && t < 34.6) {
+    const mode = t < 17.0 ? 'ai' : t < 26.0 ? 'hp' : 'thinq';
+    if (mode === 'ai') headline(t, 6.2, 17.0, 'AI DD', [['BACA', RED], [' BAJU KAU', INK]]);
+    if (mode === 'hp') headline(t, 17.2, 26.0, 'DUAL Inverter', [['HEATPUMP', RED], ['', INK]]);
+    if (mode === 'thinq') headline(t, 26.2, 34.6, 'LG ThinQ', [['MULA', RED], [' dari sofa', INK]]);
+    // WashTower
+    shadow(WTX, FLOOR, 320);
+    if (mode !== 'thinq') { sprite(WT, WTX, FLOOR, WTH * ent, 0, 1); tag('LG WashTower', WTX, FLOOR - WTH - 50, 38, pop(t, 6.6, 0.4)); }
+    else { sprite(WT, WTX, FLOOR, WTH, 0, 1);
+      // spinning arcs over both drums once started
+      const run = t > 28.6; if (run) { const ang = (t - 28.6) * 6; [[WTX, FLOOR - 0.77 * WTH, 0.115 * WTH], [WTX, FLOOR - 0.285 * WTH, 0.115 * WTH]].forEach(([cx, cy, r]) => { X.save(); X.strokeStyle = 'rgba(255,255,255,.85)'; X.lineWidth = 8; X.lineCap = 'round'; X.setLineDash([30, 26]); X.lineDashOffset = -ang * 20; X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke(); X.restore(); }); } }
+    // hero
+    const hx = mode === 'thinq' ? 470 : 560; shadow(hx, FLOOR, 200); sprite(HERO, hx, FLOOR, 520, Math.sin(t * 2.5) * 0.02);
+    if (mode === 'ai') {
+      // clothes pile left + scan beam
+      [[130, FLOOR - 40, '#7bc0e8', -0.2], [215, FLOOR - 70, '#e8a9c0', 0.1], [160, FLOOR - 110, '#f5d36b', -0.05]].forEach(([x, y, c, r]) => shirt(x, y, 0.95, c, r));
+      const sw = smooth((t - 7.0) / 3.6); if (t > 7.0 && t < 11.0) { const bx = lerp(60, 300, Math.abs(Math.sin(sw * Math.PI * 1.5))); X.fillStyle = 'rgba(40,180,230,.35)'; X.fillRect(bx - 10, FLOOR - 230, 20, 230); X.strokeStyle = '#28b4e6'; X.lineWidth = 6; X.beginPath(); X.moveTo(bx, FLOOR - 230); X.lineTo(bx, FLOOR); X.stroke(); }
+      tag('tekstur kain', 190, 900, 42, pop(t, 8.5, 0.35), '#e8f3fb'); tag('saiz muatan', 190, 985, 42, pop(t, 9.5, 0.35), '#e8f3fb');
+      tag('gerakan basuh', 215, 1080, 42, pop(t, 12.0, 0.35), '#fff4e0'); tag('suhu pengeringan', 245, 1165, 42, pop(t, 13.3, 0.35), '#fff4e0');
+      sparkle(WTX + 170, FLOOR - 780, 40, pop(t, 14.2, 0.4));
+    }
+    if (mode === 'hp') {
+      // heat waves from lower drum
+      for (let i = 0; i < 4; i++) { const ph = ((t * 0.6 + i * 0.25) % 1); X.save(); X.globalAlpha = (1 - ph) * 0.7 * smooth((t - 17.4) / 0.5); X.strokeStyle = '#f08a3c'; X.lineWidth = 7; X.lineCap = 'round'; X.beginPath(); const bx = WTX - 70 + i * 46, by = FLOOR - 0.95 * WTH - ph * 110 + 120; X.moveTo(bx, by); X.bezierCurveTo(bx - 18, by - 25, bx + 18, by - 50, bx, by - 75); X.stroke(); X.restore(); }
+      // bolt + down arrow chip
+      const bk = pop(t, 19.0, 0.4); if (bk > 0.01) { X.save(); X.translate(210, 1020); X.scale(bk, bk); rr(-170, -80, 340, 160, 24); fs('#fffbe0', 5); X.fillStyle = '#f5b82e'; X.beginPath(); X.moveTo(-90, -50); X.lineTo(-130, 8); X.lineTo(-100, 8); X.lineTo(-120, 55); X.lineTo(-60, -10); X.lineTo(-92, -10); X.closePath(); X.fill(); X.strokeStyle = INK; X.lineWidth = 3; X.stroke(); txt('jimat', 40, -8, 40, INK); txt('elektrik', 40, 38, 40, INK); X.restore(); }
+      const sk = pop(t, 20.6, 0.4); if (sk > 0.01) { X.save(); X.translate(210, 1240); X.scale(sk, sk); rr(-200, -90, 400, 180, 24); fs('#eef8f1', 5); shirt(-125, 0, 0.7, '#7bc0e8'); check(-125, 8, 20, 1); txt('kurang rosak', 70, -8, 38, INK); txt('fabrik', 70, 36, 38, INK); X.restore(); }
+    }
+    if (mode === 'thinq') {
+      // phone
+      const pk = pop(t, 26.6, 0.5); if (pk > 0.01) { X.save(); X.translate(250, 1250); X.scale(pk, pk); X.rotate(-0.06); rr(-150, -430, 300, 600, 36); fs('#2a2a30', 6); rr(-132, -400, 264, 540, 20); X.fillStyle = '#fff'; X.fill();
+        txt('LG ThinQ', 0, -350, 38, RED); rr(-110, -310, 220, 80, 12); fs('#f1f5fa', 3); txt('WashTower', 0, -258, 32, INK);
+        const started = t > 28.6; const pb = clamp((t - 28.6) / 4);
+        rr(-90, -150, 180, 80, 40); fs(started ? GREEN : RED, 4); txt(started ? 'Berjalan' : 'MULA', 0, -98, 36, '#fff');
+        if (started) { rr(-100, -30, 200, 16, 8); fs('#e6eaf0', 0); rr(-100, -30, 200 * pb, 16, 8); X.fillStyle = GREEN; X.fill(); }
+        if (t > 28.1 && t < 28.7) { X.fillStyle = 'rgba(0,0,0,.18)'; X.beginPath(); X.arc(0, -110, 50 * (1 - Math.abs((t - 28.4) / 0.3) * 0.3), 0, 7); X.fill(); }
+        X.restore(); }
+      tag('tak payah tunggu', 560, 760, 40, pop(t, 30.0, 0.4), '#fff');
+    }
+  }
+  if (t >= 34.6) { headline(t, 35.0, 42.0, 'KOMEN!', [['BAJU', RED], [' paling takut rosak?', INK]]); outro(t, 34.8, 38.1, 40.6); }
+}
+
+function renderAt(t) {
+  X.clearRect(0, 0, W, H);
+  if (!HERO.complete || !WT.complete) return;
+  (SPEC.video === 'v4' ? drawV4 : drawV3)(t);
+  setCap(t);
+}
+window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
+window.addEventListener('load', () => renderAt(0));
+</script></body></html>

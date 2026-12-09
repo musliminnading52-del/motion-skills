@@ -18,3 +18,9 @@ hari-1/v2/snaps/
 hari-1/v2/render.log
 hari-1/v2/out/v2_clay_video.mp4
 hari-1/v2/audio/*.wav
+hari-2/.work/
+hari-2/snaps_*/
+hari-2/render_*.log
+hari-2/out/*_video.mp4
+hari-2/audio/*.wav
+hari-2/sample.html.bak
