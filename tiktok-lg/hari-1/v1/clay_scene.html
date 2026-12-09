@@ -180,9 +180,9 @@ const labs = ['A', 'B'].map((ch) => { const m = new THREE.Mesh(new THREE.BoxGeom
 const rings = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); m.visible = false; scene.add(m); rings.push(m); }
 
 // ---------- timeline poses -> world targets
-const SPOS = { s1: 0.3, s2: 0.3, s3: 0.62, s4: 0.78, s5: 0.0, s6: 0.62 };
+const SPOS = { s1: 0.3, s2: 0.3, s3: 0.62, s4: 0.62, s5: 0.0, s6: 0.62 };
 function heroPose(t, sc, tq) {
-  const hx = SPOS[sc], hz = sc === 's5' ? 0.95 : (sc === 's3' || sc === 's6' ? -0.55 : -0.2);
+  const hx = SPOS[sc], hz = sc === 's5' ? 0.95 : (sc === 's3' || sc === 's4' || sc === 's6' ? -0.55 : -0.2);
   const P = { x: hx, z: hz, sc: sc === 's5' ? 0.62 : 1, dy: Math.sin(tq * 2.4) * 0.012, lean: 0, tilt: 0, lookX: 0, lookY: 0, eyeW: 1, brow: 0, mouth: 0, smile: 1, hat: 0, handA: V(hx - 0.34, 0.66, hz + 0.1), handB: V(hx + 0.34, 0.66, hz + 0.1), bend: 1, face: 0 };
   let kn = 0; for (const k of SPEC.knocks) kn = Math.max(kn, pulse(tq, k, 0.2));
   const pa = (dx, dy, dz) => V(hx + dx, dy, hz + dz);
@@ -194,10 +194,11 @@ function heroPose(t, sc, tq) {
     P.mouth = tq > ca && tq < ca + 1.8 ? 0.9 : 0; P.eyeW = tq > ca && tq < ca + 2 ? 1.2 : 1;
     if (sc === 's3' && tq > 22.4 && tq < 25.5) { P.handA = pa(-0.7, 1.45 + Math.sin(tq * 3) * 0.05, 0.1); P.handB = pa(0.65, 1.0, 0.1); }
     if (sc === 's3' && tq > 25.5) { P.handB = pa(0.6, 1.05, 0.1); P.smile = 1.4; } }
-  else if (sc === 's4') { const j = Math.abs(Math.sin((tq - 28.2) * 5)); P.dy += 0.12 * j; P.hat = pop(tq, 28.5, 0.4); P.mouth = 0.9; P.eyeW = 1.2; P.brow = 1; P.bend = -1; P.face = -0.25 + 0.1 * Math.sin(tq * 5); const w = Math.sin(tq * 9) * 0.07;
+  else if (sc === 's4') { const j = Math.abs(Math.sin((tq - 28.2) * 5)); P.dy += 0.12 * j; P.mouth = tq < 33.2 ? 0.9 : 0; P.eyeW = 1.2; P.brow = 1; P.bend = -1; P.face = -0.25 + 0.1 * Math.sin(tq * 5); const w = Math.sin(tq * 9) * 0.07;
     P.handA = pa(-0.55, 1.75 + w, 0.1); P.handB = pa(0.55, 1.75 - w, 0.1); }
   else if (sc === 's5') { P.handA = pa(-0.1, 1.17, 0.3); P.handB = pa(0.34, 0.66, 0.1); P.brow = 1; P.tilt = 0.07 * Math.sin(tq * 1.6); P.lookX = tq < SPEC.aAt ? 0 : (tq < SPEC.bAt ? -1 : 1); P.lookY = 0.6; P.face = tq < SPEC.aAt ? 0 : (tq < SPEC.bAt ? -0.5 : 0.5);
     if (tq > SPEC.bAt + 1.2) { P.mouth = 0.6; P.bend = -1; P.handA = pa(-0.5, 1.7, 0.1); } }
+  if (sc === 's6' && tq > 46.2) { const w = Math.sin(tq * 7) * 0.12; P.handB = pa(0.34, 0.66, 0.1); P.handA = pa(-0.62 + w, 1.75, 0.1); P.bend = -1; P.lookX = 0; P.face = 0; P.lean = 0; P.smile = 1.4; P.mouth = (tq < 52.3 && Math.sin(tq * 14) > 0) ? 0.9 : 0; P.hat = 0; }
   return P;
 }
 function applyHero(P, fr, tq) {
@@ -222,18 +223,18 @@ function applyHero(P, fr, tq) {
 }
 
 // ---------- camera plans
-const CAM = { s1: [0.65, 1.35, 5.4, 0.7, 1.05], s2: [0.65, 1.35, 5.4, 0.7, 1.05], s3: [0.95, 1.3, 5.2, 0.95, 1.0], s4: [0.15, 1.35, 5.4, 0.1, 1.15], s5: [0.0, 1.3, 6.2, 0.0, 1.0], s6: [0.95, 1.3, 5.2, 0.95, 1.0] };
+const CAM = { s1: [0.65, 1.35, 5.4, 0.7, 1.05], s2: [0.65, 1.35, 5.4, 0.7, 1.05], s3: [0.95, 1.3, 5.2, 0.95, 1.0], s4: [0.95, 1.3, 5.2, 0.95, 1.0], s5: [0.0, 1.3, 6.2, 0.0, 1.0], s6: [0.95, 1.3, 5.2, 0.95, 1.0] };
 function renderAt(t) {
   const fr = Math.floor(t * 12 + 1e-6), tq = fr / 12; const sc = scOf(tq) || scOf(t);
-  const c = CAM[sc]; const push = 1 - 0.05 * clamp((tq - S[sc][0]) / (Math.min(S[sc][1], 46) - S[sc][0]));
+  const c = CAM[sc]; const push = 1 - 0.05 * clamp((tq - S[sc][0]) / (Math.min(S[sc][1], SPEC.duration) - S[sc][0]));
   let ks = 0; for (const k of SPEC.knocks) ks = Math.max(ks, pulse(tq, k, 0.15));
   camera.position.set(c[0] + Math.sin(tq * 0.4) * 0.05 + (hash(fr) - 0.5) * 0.01 * ks * 4, c[1], c[2] * push); camera.lookAt(c[3], c[4], -0.5);
   // stuff visibility
   const open1 = (sc === 's1' || sc === 's2') ? smooth(tq / 0.5) * (1 - smooth((tq - 14.8) / 0.5)) : (sc === 's5' ? smooth((tq - SPEC.aAt - 0.15) / 0.5) : 0);
   if (sc === 's1' || sc === 's2') setGeneric(1.3, -0.9, open1); else if (sc === 's5') setGeneric(-0.95, -0.9, open1); else setGeneric(0, 0, null);
-  if (sc === 's3' || sc === 's6') setPhoto(1.3, -0.9, 1, smooth((tq - (sc === 's3' ? SPEC.clearAt : SPEC.clearAt6)) / 0.5));
+  if (sc === 's4') setPhoto(1.3, -0.9, 1, 1); else if (sc === 's3' || sc === 's6') setPhoto(1.3, -0.9, 1, smooth((tq - (sc === 's3' ? SPEC.clearAt : SPEC.clearAt6)) / 0.5));
   else if (sc === 's5') setPhoto(0.95, -0.9, 1, smooth((tq - SPEC.bClear) / 0.5)); else setPhoto(0, 0, 1, null);
-  PHOTO.visible = PHOTO.visible && sc !== 's4' && sc !== 's1' && sc !== 's2';
+  PHOTO.visible = PHOTO.visible && sc !== 's1' && sc !== 's2';
   GF.g.visible = GF.g.visible && (sc === 's1' || sc === 's2' || sc === 's5');
   // clock
   const spin = sc === 's2' ? (tq - 5) * 3.2 : 0.6 + tq * 0.02; hMin.rotation.z = -spin; hHr.rotation.z = -spin / 12;
@@ -244,7 +245,7 @@ function renderAt(t) {
   const emitting = (sc === 's1' || sc === 's2' || sc === 's5') ? open1 : 0; const fx = sc === 's5' ? -0.95 : 1.3;
   cold.forEach((m, i) => { m.visible = emitting > 0.05; if (!m.visible) return; const r = seeded(i * 53 + 7), ox = r() - 0.5, sp = 0.2 + r() * 0.2, ph = r(), kk = (tq * sp + ph) % 1; m.position.set(fx + ox * 0.7 - kk * 0.6 + (sc === 's5' ? 0 : 0), 1.0 - kk * 0.95 + 0.0, -0.4 + r() * 0.5 + kk * 0.5); m.scale.setScalar(0.6 + 0.8 * Math.sin(Math.PI * kk) + kk * 0.6); m.material.opacity = 0.55; });
   // cake / ten / table / confetti
-  const s4 = sc === 's4'; table.visible = s4; cake.visible = s4; TEN.visible = s4;
+  const s4 = false; table.visible = false; cake.visible = false; TEN.visible = false;
   if (s4) { table.position.set(-0.4, 0, -0.4); const cp = pop(tq, 28.6, 0.5); cake.position.set(-0.4, 0.78 + (1 - cp) * 0.8, -0.4); cake.scale.setScalar(Math.max(0.01, cp)); const ts = pop(tq, SPEC.tenAt, 0.45); TEN.position.set(-0.3, 2.3, -1.3); TEN.scale.setScalar(Math.max(0.001, ts) * 0.62); TEN.rotation.z = -0.05; }
   const tau = tq - SPEC.tenAt; conf.forEach((c) => { c.m.visible = s4 && tau > 0 && tau < 3; if (!c.m.visible) return; c.m.position.set(-0.1 + c.vx * tau, 2.3 + c.vy * tau - 4.5 * tau * tau, -0.6 + c.vz * tau); c.m.rotation.set(tau * 6 + c.w, tau * 4, c.w); });
   // A/B labels

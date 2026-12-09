@@ -1,5 +1,5 @@
 import numpy as np, wave, subprocess, os
-SR=44100; DUR=46.0; N=int(SR*DUR)
+SR=44100; DUR=53.0; N=int(SR*DUR)
 rng=np.random.default_rng(7)
 def t(n): return np.arange(n)/SR
 def env(n,a=.005,d=.2):
@@ -48,7 +48,7 @@ shimmer(21.2); shimmer(44.75)
 def pop(at):
     n=int(.2*SR); add(sfx,rng.standard_normal(n)*env(n,.001,.03)*0.6,at)
     n=int(.6*SR); x=t(n); add(sfx,sum(np.sin(2*np.pi*f(m)*x) for m in(72,76,79,84))*env(n,.01,.25)*0.07,at)
-pop(32.0)
+pop(46.4)
 def blip(at,m):
     n=int(.2*SR); x=t(n); add(sfx,np.sin(2*np.pi*f(m)*x)*env(n,.002,.1)*0.25,at)
 blip(37.0,76); blip(39.3,79)
@@ -58,7 +58,7 @@ h*=np.minimum(t(n)/1,1)*np.minimum((10-t(n))/1,1); add(sfx,h,5.5)
 # fridge hum
 x=t(N); hum=np.sin(2*np.pi*60*x)*0.012; sfx+=hum
 # duck music under VO
-vo=np.zeros(N); segs=[('vo1_hook',.3),('vo2_masalah',5.3),('vo3_reveal',15.7),('vo4_fakta',28.4),('vo5_kuiz',34.6)]
+vo=np.zeros(N); segs=[('vo1_hook',.3),('vo2_masalah',5.3),('vo3_reveal',15.7),('vo4b',28.4),('vo6_outro',46.4),('vo5_kuiz',34.6)]
 for nm,at in segs:
     out=f'audio/{nm}.wav'
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'audio/{nm}.mp3','-ar',str(SR),'-ac','1',out],check=True)
