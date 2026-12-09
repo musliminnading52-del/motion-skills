@@ -104,3 +104,11 @@ Search the [Awesome Opencode](https://github.com/awesome-opencode/awesome-openco
 ```
 /plugin install awesome-opencode --marketplace musliminnading52-del/motion-skills
 ```
+
+## Bonus plugin: Awesome Claude Video Skills catalog
+
+Search the [Awesome Claude Video Skills](https://github.com/zhuyansen/awesome-claude-video-skills) list (641 video skills, CC0) from Claude Code:
+
+```
+/plugin install awesome-claude-video-skills --marketplace musliminnading52-del/motion-skills
+```
