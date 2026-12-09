@@ -1,0 +1,7 @@
+{
+  "name": "awesome-opencode",
+  "version": "0.1.0",
+  "description": "Search the Awesome Opencode catalog (plugins, themes, agents, projects, resources for OpenCode) from Claude Code.",
+  "homepage": "https://github.com/awesome-opencode/awesome-opencode",
+  "license": "CC0-1.0"
+}

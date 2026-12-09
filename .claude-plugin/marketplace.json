@@ -1,0 +1,7 @@
+{
+  "name": "motion-skills",
+  "owner": { "name": "motion-skills" },
+  "plugins": [
+    { "name": "awesome-opencode", "source": "./awesome-opencode", "description": "Search the Awesome Opencode catalog from Claude Code." }
+  ]
+}
