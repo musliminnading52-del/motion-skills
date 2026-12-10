@@ -47,7 +47,7 @@ const Shot: React.FC<{c: string; a: number; b: number; s: number; r: number; m: 
         style={{
           width: '100%', height: '100%', objectFit: 'cover',
           transform: `translate(${parallaxX + dir * 160 * w}px, ${-90 * w}px) scale(${kb + 0.22 * w})`,
-          filter: `blur(${18 * w}px) contrast(1.14) saturate(1.12) brightness(0.96)`,
+          filter: `blur(${18 * w + dimAt(a + fr / FPS) * 10}px) contrast(1.14) saturate(1.12) brightness(0.96)`,
         }}
       />
     </AbsoluteFill>
@@ -55,15 +55,17 @@ const Shot: React.FC<{c: string; a: number; b: number; s: number; r: number; m: 
 };
 
 /* ---------- atmosphere ---------- */
+const dimAt = (t: number) => T.dim.reduce((v, [a, b, d]) => Math.max(v, interpolate(t, [a, a + 0.4, b - 0.3, b], [0, d, d, 0], clamp)), 0);
 const Grade: React.FC = () => {
   const t = useT();
-  const dim = T.dim.reduce((v, [a, b, d]) => Math.max(v, interpolate(t, [a, a + 0.4, b - 0.3, b], [0, d, d, 0], clamp)), 0);
+  const dim = dimAt(t);
   return (
     <>
       {/* black & red grade: crushed edges + red cast in the shadows */}
       <AbsoluteFill style={{background: `radial-gradient(ellipse 80% 65% at 50% 45%, transparent 40%, rgba(0,0,0,.85) 100%)`}} />
       <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(60,0,10,.45) 0%, transparent 28%, transparent 62%, rgba(40,0,8,.75) 100%)`, mixBlendMode: 'multiply'}} />
-      <AbsoluteFill style={{background: `rgba(0,0,0,${dim})`, backdropFilter: dim > 0.05 ? `blur(${dim * 10}px)` : undefined}} />
+      {/* no backdrop-filter: it corrupts Chromium frame capture; the blur lives on the video (Shot) */}
+      <AbsoluteFill style={{background: `rgba(0,0,0,${dim})`}} />
     </>
   );
 };
@@ -162,7 +164,7 @@ const Feature: React.FC<{at: number; end: number; n: string; icon: string; title
   const bar = interpolate(t, [at + 0.2, at + 0.9], [0, 1], {...clamp, easing: ease});
   return (
     <div style={{position: 'absolute', top, left: SAFE.left + 10, right: SAFE.right - 40, opacity: fadeOut(t, end), transform: `translateX(${(1 - p) * -700}px)`}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 28, background: 'rgba(12,12,14,.78)', border: '2px solid rgba(255,255,255,.14)', borderLeft: `10px solid ${RED}`, borderRadius: 28, padding: '30px 34px', backdropFilter: 'blur(14px)', boxShadow: '0 30px 60px rgba(0,0,0,.5)'}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 28, background: 'rgba(12,12,14,.86)', border: '2px solid rgba(255,255,255,.14)', borderLeft: `10px solid ${RED}`, borderRadius: 28, padding: '30px 34px', boxShadow: '0 30px 60px rgba(0,0,0,.5)'}}>
         <div style={{fontSize: 84, width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 24, background: `linear-gradient(135deg, ${RED}, ${LGRED})`, boxShadow: `0 0 40px ${RED}99`}}>{icon}</div>
         <div style={{flex: 1}}>
           <div style={{fontFamily: 'UI', fontWeight: 700, fontSize: 30, letterSpacing: 6, color: GOLD}}>CIRI {n}</div>
