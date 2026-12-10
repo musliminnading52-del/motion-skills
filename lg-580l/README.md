@@ -29,6 +29,8 @@ WhatsApp 019 899 7187 (Jannah LG, LG Subscribe Manager) is the user's own number
 
 Visuals are authored on the first (Shazrina) timeline and mapped onto the Aisyah VO by word anchors (`src/timemap.js`).
 
+Captions for all social media: `captions.md`.
+
 ## Assets
 Clips: user uploads `video6113853999889261926`–`…939` re-encoded to `public/r1..r12.mp4` (not committed). Fonts: `public/display.otf`, `ui.otf`.
 Audio: `sound/` is a motion-reel sound-only film: synth music (beats.py, A minor house), SFX from its hit list (sfx.mjs), mixed with the VO
