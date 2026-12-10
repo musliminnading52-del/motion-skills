@@ -36,7 +36,7 @@ const Shot: React.FC<{c: string; a: number; b: number; s: number; r: number; m: 
   // speed-ramp whip in: fast blur + offset that settles within 7 frames
   const w = interpolate(fr, [0, 7], [1, 0], {...clamp, easing: ease});
   const dir = i % 2 ? 1 : -1;
-  const parallaxX = interpolate(p, [0, 1], [-14, 14]) * dir;
+  const parallaxX = interpolate(p, [0, 1], [-6, 6]) * dir;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
       <OffthreadVideo
@@ -46,8 +46,8 @@ const Shot: React.FC<{c: string; a: number; b: number; s: number; r: number; m: 
         muted
         style={{
           width: '100%', height: '100%', objectFit: 'cover',
-          transform: `translate(${parallaxX + dir * 160 * w}px, ${-90 * w}px) scale(${kb + 0.22 * w})`,
-          filter: `blur(${18 * w + dimAt(a + fr / FPS) * 10}px) contrast(1.14) saturate(1.12) brightness(0.96)`,
+          transform: `translate(${parallaxX}px, 0px) scale(${kb + 0.04 * w})`,
+          filter: `blur(${8 * w + dimAt(a + fr / FPS) * 10}px) contrast(1.14) saturate(1.12) brightness(0.96)`,
         }}
       />
     </AbsoluteFill>
@@ -105,14 +105,6 @@ const CutFX: React.FC = () => {
       })}
     </>
   );
-};
-
-// camera shake on impacts
-const useShake = () => {
-  const t = useT();
-  let a = 0;
-  for (const at of T.impact) a = Math.max(a, interpolate(t, [at, at + 0.45], [1, 0], clamp));
-  return a ? `translate(${Math.sin(t * 90) * 14 * a}px, ${Math.cos(t * 77) * 10 * a}px)` : 'none';
 };
 
 /* ---------- typography ---------- */
@@ -402,11 +394,10 @@ const Progress = () => {
 };
 
 export const Ad: React.FC = () => {
-  const shake = useShake();
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Fonts />
-      <AbsoluteFill style={{transform: shake}}>
+      <AbsoluteFill>
         {T.shots.map(([c, a, b, s, r, m], i) => (
           <Sequence key={i} from={f(a as number)} durationInFrames={f(b as number) - f(a as number)}>
             <Shot c={c as string} a={a as number} b={b as number} s={s as number} r={r as number} m={m as string} i={i} />

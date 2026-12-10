@@ -60,7 +60,7 @@ Tiada deposit. Penghantaran percuma. Waranti sepanjang tempoh pelan, siap servis
 | 35.4–45.3 | 05 Subscribe value | J / H / F | "KENAPA LANGGAN?" checklist: RM0 DEPOSIT, PENGHANTARAN PERCUMA, WARANTI SEPANJANG PELAN, SERVIS JURUTEKNIK, then "SENANG. JIMAT. PREMIUM." | pops |
 | 45.3–55.0 | 06 CTA | A closed → E slow 0.8× | "JANGAN TUNGGU LAMA!", "NAK TAHU LEBIH LANJUT?", WhatsApp button, ❤️ LIKE ➕ FOLLOW ↗️ SHARE with +1 notifications, end card RM63/bln* 12 BULAN PERTAMA SAHAJA | UI clicks, impact at 51.4 |
 
-Every scene also has: a speed-ramp whip (blur + offset) on each cut, a light-streak and flash on each cut, camera shake on impacts, Ken Burns push/pull with parallax drift, a black-red grade with vignette, floating particles, a progress bar, and word-synced captions taken from the ElevenLabs timestamps (key words in gold). All text stays inside the TikTok safe area (top 150, bottom 370, left 60, right 140).
+Every scene also has: a soft blur-in on each cut, a light-streak and flash on each cut, Ken Burns push/pull with parallax drift, a black-red grade with vignette, floating particles, a progress bar, and word-synced captions taken from the ElevenLabs timestamps (key words in gold). All text stays inside the TikTok safe area (top 150, bottom 370, left 60, right 140).
 
 ## Assets
 
