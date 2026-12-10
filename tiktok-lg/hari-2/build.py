@@ -3,7 +3,7 @@
 import glob, json, sys, base64
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-KIT = Path(glob.glob('/root/.claude/plugins/synced/*/animation-skills/kit')[0])
+KIT = Path((glob.glob('/root/.claude/plugins/synced/*/animation-skills/kit') or sys.exit('animation-skills plugin not found: /root/.claude/plugins/synced/*/animation-skills/kit'))[0])
 sys.path.insert(0, str(KIT)); import anim
 v = sys.argv[1]
 spec = json.loads((HERE / f'spec_{v}.json').read_text()); dur = float(spec['duration'])

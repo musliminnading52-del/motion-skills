@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KIT = Path(glob.glob('/root/.claude/plugins/synced/*/animation-skills/kit')[0])
-SKILL_TPL = Path(glob.glob('/root/.claude/plugins/synced/*/animation-skills/skills/low-poly/template.html')[0])
+KIT = Path((glob.glob('/root/.claude/plugins/synced/*/animation-skills/kit') or sys.exit('animation-skills plugin not found: /root/.claude/plugins/synced/*/animation-skills/kit'))[0])
+SKILL_TPL = Path((glob.glob('/root/.claude/plugins/synced/*/animation-skills/skills/low-poly/template.html') or sys.exit('animation-skills plugin not found: /root/.claude/plugins/synced/*/animation-skills/skills/low-poly/template.html'))[0])
 sys.path.insert(0, str(KIT))
 import anim  # noqa: E402
 
