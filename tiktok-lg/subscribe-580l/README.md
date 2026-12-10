@@ -1,6 +1,6 @@
 # LG Fit & Max 580L Black Glass: LG Subscribe TikTok ad (Remotion)
 
-**Output:** `out/lg-subscribe-580l.mp4`. 1080×1920, 30 fps, 55.0 s, H.264 + AAC, loudness normalised to −14 LUFS.
+**Output:** `out/lg-subscribe-580l.mp4`. 1080×1920, 30 fps, 55.0 s, H.264 + AAC, −14 LUFS (final audio normalised with ffmpeg after render: remux `public/audio/mix.wav` with loudnorm).
 
 ## Build
 
