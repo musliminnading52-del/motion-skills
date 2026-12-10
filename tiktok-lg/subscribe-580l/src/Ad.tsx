@@ -319,8 +319,8 @@ const CTA = () => {
           <H size={84}>NAK TAHU LEBIH LANJUT?</H>
         </div>
       )}
-      {live(t, 48.1, 55) && (
-        <div style={{position: 'absolute', top: t < 51.3 ? 900 : 1150, left: 0, right: 0, display: 'flex', justifyContent: 'center', transition: 'none'}}>
+      {live(t, 48.1, T.duration) && (
+        <div style={{position: 'absolute', top: t < 51.3 ? 900 : 1010, left: 0, right: 0, display: 'flex', justifyContent: 'center', transition: 'none'}}>
           <div style={{transform: `scale(${wa * breathe})`, display: 'flex', alignItems: 'center', gap: 22, background: '#25D366', borderRadius: 999, padding: '28px 56px', boxShadow: '0 0 70px rgba(37,211,102,.7)'}}>
             <svg width="78" height="78" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
             <div style={{fontFamily: 'Display', fontSize: 72, color: '#fff'}}>WHATSAPP SEKARANG!</div>
@@ -340,6 +340,18 @@ const CTA = () => {
           <H size={110} style={{marginTop: 10}}>BLACK GLASS</H>
           <div style={{fontFamily: 'Display', fontSize: 230, color: '#fff', lineHeight: 1, marginTop: 30, textShadow: `0 0 70px ${RED}, 0 10px 0 ${LGRED}`}}>RM63<span style={{fontSize: 90}}>/bln*</span></div>
           <div style={{display: 'inline-block', background: RED, marginTop: 20, padding: '12px 30px'}}><H size={54} style={{textShadow: 'none'}}>12 BULAN PERTAMA SAHAJA</H></div>
+        </div>
+      )}
+      {t >= 52.9 && (
+        <div style={{position: 'absolute', top: 1170, left: SAFE.left, right: SAFE.right - 80, display: 'flex', justifyContent: 'center'}}>
+          <div style={{transform: `translateY(${(1 - pop(t, 52.9)) * 160}px)`, opacity: Math.min(1, pop(t, 52.9)), display: 'flex', alignItems: 'center', gap: 20, background: '#fff', borderRadius: 26, padding: '18px 30px', borderLeft: `12px solid ${RED}`, boxShadow: '0 20px 50px rgba(0,0,0,.6)'}}>
+            <div style={{fontSize: 70}}>📍</div>
+            <div style={{textAlign: 'left'}}>
+              <div style={{fontFamily: 'UI', fontWeight: 800, fontSize: 30, letterSpacing: 4, color: RED}}>ATAU JOM WALK-IN</div>
+              <div style={{fontFamily: 'Display', fontSize: 54, color: '#111', lineHeight: 1.05}}>LG SUBSCRIBE KIPMALL BANGI</div>
+              <div style={{fontFamily: 'UI', fontWeight: 700, fontSize: 30, color: '#444'}}>Kami tunggu anda di sana!</div>
+            </div>
+          </div>
         </div>
       )}
     </>
@@ -370,7 +382,7 @@ for (const p of placed) {
     last.ws.push(p); last.b = p.b;
   } else chunks.push({ws: [p], a: p.a, b: p.b});
 }
-const KEY = /RM63|580|LG|PREMIUM|SUBSCRIBE|PERCUMA|DEPOSIT|WHATSAPP|4|MILIMETER|12|BLACK|GLASS|ICE/i;
+const KEY = /KIPMALL|BANGI|WALK-IN|RM63|580|LG|PREMIUM|SUBSCRIBE|PERCUMA|DEPOSIT|WHATSAPP|4|MILIMETER|12|BLACK|GLASS|ICE/i;
 const Captions = () => {
   const t = useT();
   const c = chunks.find((k, i) => t >= k.a - 0.05 && t < (chunks[i + 1]?.a ?? k.b + 0.4) && t < k.b + 0.5);

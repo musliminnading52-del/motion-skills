@@ -1,6 +1,6 @@
 # LG Fit & Max 580L Black Glass: LG Subscribe TikTok ad (Remotion)
 
-**Output:** `out/lg-subscribe-580l.mp4`. 1080×1920, 30 fps, 55.0 s, H.264 + AAC, −14 LUFS (final audio normalised with ffmpeg after render: remux `public/audio/mix.wav` with loudnorm).
+**Output:** `out/lg-subscribe-580l.mp4`. 1080×1920, 30 fps, 59.0 s, H.264 + AAC, −14 LUFS (final audio normalised with ffmpeg after render: remux `public/audio/mix.wav` with loudnorm).
 
 ## Build
 
@@ -47,6 +47,9 @@ Ruang besar untuk satu keluarga. Ada Auto Ice Maker, ais sentiasa siap. Rekaan F
 Tiada deposit. Penghantaran percuma. Waranti sepanjang tempoh pelan, siap servis juruteknik. Senang, jimat, terus guna peti premium LG.
 
 [excited] Jangan tunggu lama! Nak tahu lebih lanjut? WhatsApp sekarang! Like, follow, dan share video ni.
+
+# second take, public/audio/vo_cta.mp3, appended by mix.py
+[excited] Atau, jom walk-in ke LG Subscribe Kipmall Bangi. Kami tunggu anda di sana!
 ```
 
 ## Timeline
@@ -58,7 +61,7 @@ Tiada deposit. Penghantaran percuma. Waranti sepanjang tempoh pelan, siap servis
 | 13.8–25.7 | 03 Value | H wide open → I interior → C "4mm" sign (0.7× slow-mo) → D bottom open | Feature cards 01 RUANG BESAR 580L, 02 AUTO ICE MAKER, animated 4MM bracket, "PETI BESAR MUAT DAPUR BIASA" | whooshes, pops |
 | 25.7–35.4 | 04 Offer | H / B / E, dimmed and blurred behind graphics | LG SUBSCRIBE badge, "YANG PALING BEST…", **RM0→RM63 / BULAN** neon count, red banner "UNTUK 12 BULAN PERTAMA SAHAJA!", disclaimer | 6 s riser → bass impact at 30.3, ding |
 | 35.4–45.3 | 05 Subscribe value | J / H / F | "KENAPA LANGGAN?" checklist: RM0 DEPOSIT, PENGHANTARAN PERCUMA, WARANTI SEPANJANG PELAN, SERVIS JURUTEKNIK, then "SENANG. JIMAT. PREMIUM." | pops |
-| 45.3–55.0 | 06 CTA | A closed → E slow 0.8× | "JANGAN TUNGGU LAMA!", "NAK TAHU LEBIH LANJUT?", WhatsApp button, ❤️ LIKE ➕ FOLLOW ↗️ SHARE with +1 notifications, end card RM63/bln* 12 BULAN PERTAMA SAHAJA | UI clicks, impact at 51.4 |
+| 45.3–59.0 | 06 CTA | A closed → E slow 0.8× → D bottom-open push | "JANGAN TUNGGU LAMA!", "NAK TAHU LEBIH LANJUT?", WhatsApp button, ❤️ LIKE ➕ FOLLOW ↗️ SHARE with +1 notifications, end card RM63/bln* 12 BULAN PERTAMA SAHAJA, 📍 "ATAU JOM WALK-IN: LG SUBSCRIBE KIPMALL BANGI" card at 52.9 s | UI clicks, impact at 51.4 |
 
 Every scene also has: a soft blur-in on each cut, a light-streak and flash on each cut, Ken Burns push/pull with parallax drift, a black-red grade with vignette, floating particles, a progress bar, and word-synced captions taken from the ElevenLabs timestamps (key words in gold). All text stays inside the TikTok safe area (top 150, bottom 370, left 60, right 140).
 

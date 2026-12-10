@@ -12,7 +12,8 @@ def add(buf, sig, at, g=1.0):
 f = lambda m: 440 * 2 ** ((m - 69) / 12)
 
 # VO: cut the single ElevenLabs take at sentence gaps, place each piece at src+offset (never stretched)
-raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(H / 'public/audio/vo_raw.mp3'), '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+dec = lambda p: subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(H / 'public/audio' / p), '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+raw = dec('vo_raw.mp3') + dec('vo_cta.mp3')  # CTA take appended; its words.json times are offset by vo_raw's length
 src = np.frombuffer(raw, np.float32).astype(np.float64)
 vo = np.zeros(N)
 for a, b, off in T['vo']:
