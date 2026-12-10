@@ -20,3 +20,4 @@ hari-2/render_*.log
 hari-2/out/*_video.mp4
 hari-2/audio/*.wav
 hari-2/sample.html.bak
+__pycache__/
