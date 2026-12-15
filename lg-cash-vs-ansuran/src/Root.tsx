@@ -20,13 +20,13 @@ const PANELS: [number, number][] = [[K.cash, K.own], [K.prod, END]]; // captions
 const useT = () => useCurrentFrame() / FPS;
 
 /* ---------- building blocks ---------- */
-const Panel: React.FC<{ from: number; to: number; top?: number; bg?: string; children: React.ReactNode }> = ({ from, to, top = 1010, bg = "rgba(255,255,255,0.97)", children }) => {
+const Panel: React.FC<{ from: number; to: number; top?: number; bg?: string; children: React.ReactNode }> = ({ from, to, top = 1175, bg = "rgba(255,255,255,0.97)", children }) => {
   const t = useT();
   if (t < from - 0.05 || t > to + 0.4) return null;
   const k = ip(t, [from, from + 0.35], [0, 1], eo) * ip(t, [to, to + 0.3], [1, 0]);
   return (
     <div style={{ position: "absolute", left: 56, right: 56, top, transform: `translateY(${(1 - k) * 140}px) scale(${0.96 + 0.04 * k})`, opacity: k,
-      background: bg, borderRadius: 40, padding: "36px 40px", boxShadow: "0 24px 60px rgba(0,0,0,0.35)", fontFamily: FONT }}>
+      background: bg, borderRadius: 40, padding: "28px 36px", boxShadow: "0 24px 60px rgba(0,0,0,0.35)", fontFamily: FONT }}>
       {children}
     </div>
   );
@@ -43,10 +43,10 @@ const Bullet: React.FC<{ t0: number; good: boolean; text: React.ReactNode }> = (
   const t = useT();
   const k = ip(t, [t0, t0 + 0.3], [0, 1], back);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 22, margin: "14px 0", opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * -60}px)` }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 22, margin: "10px 0", opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * -60}px)` }}>
       <div style={{ width: 66, height: 66, flex: "0 0 66px", borderRadius: 33, background: good ? C.green : C.red, color: "#fff", fontSize: 44, fontWeight: 900,
         display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${k})` }}>{good ? "✓" : "✕"}</div>
-      <div style={{ fontSize: 46, fontWeight: 800, color: C.ink, lineHeight: 1.15 }}>{text}</div>
+      <div style={{ fontSize: 42, fontWeight: 800, color: C.ink, lineHeight: 1.15 }}>{text}</div>
     </div>
   );
 };
@@ -121,17 +121,17 @@ const PRODUCTS: [string, string][] = [["fridge", "Peti sejuk"], ["washer", "Mesi
 const Products: React.FC = () => {
   const t = useT();
   return (
-    <Panel from={K.prod} to={K.verdict - 0.15} top={930} bg="rgba(255,255,255,0.98)">
+    <Panel from={K.prod} to={K.verdict - 0.15} top={1150} bg="rgba(255,255,255,0.98)">
       <Header label="ADA UNTUK" color={C.lg} />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 22 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
         {PRODUCTS.map(([img, name], i) => {
           const k = ip(t, [K.items[i], K.items[i] + 0.3], [0, 1], back);
           return (
             <div key={img} style={{ opacity: Math.min(1, k * 2), transform: `scale(${0.5 + 0.5 * k})`, textAlign: "center" }}>
-              <div style={{ height: 250, borderRadius: 24, background: "#f3f4f6", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              <div style={{ height: 165, borderRadius: 22, background: "#f3f4f6", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                 <Img src={staticFile(`img/${img}.jpg`)} style={{ maxWidth: "92%", maxHeight: "92%", objectFit: "contain", mixBlendMode: "multiply" }} />
               </div>
-              <div style={{ fontSize: 32, fontWeight: 800, color: C.ink, marginTop: 10 }}>{name}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: C.ink, marginTop: 6 }}>{name}</div>
             </div>
           );
         })}
@@ -144,9 +144,9 @@ const ROWS: [string, string, string][] = [["Bayar awal", "Penuh", "RM0"], ["Wara
 const Verdict: React.FC = () => {
   const t = useT();
   const win = ip(t, [K.win, K.win + 0.35], [0, 1], back);
-  const cell: React.CSSProperties = { fontSize: 38, fontWeight: 800, padding: "14px 10px", textAlign: "center" };
+  const cell: React.CSSProperties = { fontSize: 36, fontWeight: 800, padding: "10px 8px", textAlign: "center" };
   return (
-    <Panel from={K.verdict} to={K.cta - 0.15} top={960}>
+    <Panel from={K.verdict} to={K.cta - 0.15} top={1165}>
       <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr 1.25fr", alignItems: "center", position: "relative" }}>
         <div />
         <div style={{ ...cell, color: C.slate, fontWeight: 900 }}>CASH</div>
@@ -177,7 +177,7 @@ const Cta: React.FC = () => {
     return <div key={txt} style={{ background: C.lg, color: "#fff", fontSize: 42, fontWeight: 900, padding: "12px 30px", borderRadius: 40, transform: `scale(${k})`, opacity: Math.min(1, k * 2) }}>{txt}</div>;
   };
   return (
-    <Panel from={K.cta} to={END + 1} top={980}>
+    <Panel from={K.cta} to={END + 1} top={1175}>
       <div style={{ display: "flex", gap: 26, alignItems: "center" }}>
         <Img src={staticFile("img/kedai.jpg")} style={{ width: 330, height: 248, objectFit: "cover", borderRadius: 22 }} />
         <div>
@@ -203,6 +203,10 @@ const GROUPS = (() => {
   if (cur.length) g.push(cur);
   return g;
 })();
+// The twin's training clip has a word burned in at chest height (~y 1365-1435); this plate sits over it for the whole film.
+const Plate: React.FC = () => (
+  <div style={{ position: "absolute", left: 120, right: 120, top: 1330, height: 140, borderRadius: 36, background: "rgba(10,10,14,0.62)", backdropFilter: "blur(14px)" }} />
+);
 const Captions: React.FC = () => {
   const t = useT();
   if (PANELS.some(([a, b]) => t >= a - 0.1 && t < b)) return null;
@@ -210,11 +214,11 @@ const Captions: React.FC = () => {
   if (!grp) return null;
   const k = ip(t, [WORDS[grp[0]].s - 0.05, WORDS[grp[0]].s + 0.08], [0.85, 1], eo);
   return (
-    <div style={{ position: "absolute", top: 1380, width: "100%", textAlign: "center", fontFamily: FONT, transform: `scale(${k})` }}>
+    <div style={{ position: "absolute", top: 1348, width: "100%", textAlign: "center", fontFamily: FONT, transform: `scale(${k})` }}>
       {grp.map((i) => {
         const on = t >= WORDS[i].s && t < WORDS[i].e + 0.1;
         return (
-          <span key={i} style={{ fontSize: 76, fontWeight: 900, margin: "0 12px", color: on ? C.gold : "#fff", textTransform: "uppercase",
+          <span key={i} style={{ fontSize: 72, fontWeight: 900, margin: "0 10px", color: on ? C.gold : "#fff", textTransform: "uppercase",
             WebkitTextStroke: "3px #000", paintOrder: "stroke fill", textShadow: "0 6px 18px rgba(0,0,0,0.55)" }}>{WORDS[i].w.replace(/[.,?!]$/, "")}</span>
         );
       })}
@@ -239,7 +243,7 @@ export const Film: React.FC = () => (
     {hasAroll()
       ? <OffthreadVideo src={staticFile(AROLL)} style={{ width: W, height: H, objectFit: "cover" }} />
       : <AbsoluteFill style={{ background: "linear-gradient(#3a3f4b,#15171c)", color: "#888", fontSize: 60, fontFamily: FONT, alignItems: "center", justifyContent: "center" }}>A-ROLL</AbsoluteFill>}
-    <Hook /><Cash /><Subscribe /><Own /><Products /><Verdict /><Cta /><Captions />
+    <Plate /><Hook /><Cash /><Subscribe /><Own /><Products /><Verdict /><Cta /><Captions />
     <Audio src={staticFile("audio/music.wav")} volume={0.1} />
     {SFX.map(([t, n, v], i) => (
       <Sequence key={i} from={Math.max(0, f(t))} name={`sfx-${n}`}><Audio src={staticFile(`audio/${n}.wav`)} volume={v} /></Sequence>
