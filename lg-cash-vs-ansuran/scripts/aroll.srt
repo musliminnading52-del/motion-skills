@@ -1,171 +1,175 @@
 1
-00:00:00,260 --> 00:00:01,830
-Nak beli barang LG, cash
+00:00:00,340 --> 00:00:01,320
+Nak beli barang LG?
 
 2
-00:00:01,920 --> 00:00:02,670
-ke ansuran?
+00:00:01,740 --> 00:00:02,440
+Cash ke ansuran?
 
 3
-00:00:02,940 --> 00:00:04,390
+00:00:03,020 --> 00:00:04,000
 Ramai tersalah pilih.
 
 4
-00:00:04,650 --> 00:00:05,420
+00:00:04,340 --> 00:00:05,000
 Jom saya terangkan
 
 5
-00:00:05,500 --> 00:00:06,140
+00:00:05,040 --> 00:00:05,480
 bezanya.
 
 6
-00:00:06,400 --> 00:00:07,890
+00:00:06,000 --> 00:00:07,280
 Kalau beli cash, kena
 
 7
-00:00:07,940 --> 00:00:09,220
-keluar duit besar sekali
+00:00:07,340 --> 00:00:08,300
+keluar duit besar
 
 8
-00:00:09,340 --> 00:00:09,770
-gus.
+00:00:08,340 --> 00:00:08,900
+sekaligus.
 
 9
-00:00:10,030 --> 00:00:11,350
-Waranti pula biasanya
+00:00:09,220 --> 00:00:10,360
+Warranty pula biasanya
 
 10
-00:00:11,390 --> 00:00:12,670
+00:00:10,440 --> 00:00:11,480
 satu hingga dua tahun
 
 11
-00:00:12,800 --> 00:00:13,030
+00:00:11,540 --> 00:00:11,720
 je.
 
 12
-00:00:13,160 --> 00:00:15,720
-Lepas tu, servis, tukar
+00:00:12,120 --> 00:00:14,100
+Lepas tu servis, tukar
 
 13
-00:00:15,770 --> 00:00:17,540
-filter, kalau rosak,
+00:00:14,140 --> 00:00:14,580
+filter.
 
 14
-00:00:17,730 --> 00:00:18,950
-semua tanggung sendiri.
+00:00:14,860 --> 00:00:16,100
+Kalau rosak, semua
 
 15
-00:00:19,140 --> 00:00:20,030
-Kalau ambil LG
+00:00:16,160 --> 00:00:16,860
+tanggung sendiri.
 
 16
-00:00:20,080 --> 00:00:21,100
-Subscribe, tak ada
+00:00:17,300 --> 00:00:18,000
+Kalau ambil LG
 
 17
-00:00:21,190 --> 00:00:22,300
-bayaran pendahuluan.
+00:00:18,060 --> 00:00:19,100
+Subscribe, tak ada
 
 18
-00:00:22,510 --> 00:00:23,610
-Bayar bulanan je.
+00:00:19,140 --> 00:00:20,100
+bayaran pendahuluan.
 
 19
-00:00:23,810 --> 00:00:25,170
-Waranti lima atau tujuh
+00:00:20,320 --> 00:00:21,240
+Bayar bulanan je.
 
 20
-00:00:25,220 --> 00:00:26,800
-tahun, sepanjang tempoh
+00:00:21,760 --> 00:00:23,120
+Warranty lima atau tujuh
 
 21
-00:00:26,840 --> 00:00:27,540
-langganan.
+00:00:23,180 --> 00:00:24,740
+tahun sepanjang tempoh
 
 22
-00:00:27,910 --> 00:00:29,010
-Servis penyelenggaraan
+00:00:24,780 --> 00:00:25,280
+langganan.
 
 23
-00:00:29,100 --> 00:00:30,120
-dan tukar barang guna
+00:00:25,920 --> 00:00:27,140
+Servis penyelenggaraan
 
 24
-00:00:30,290 --> 00:00:31,550
-habis pun termasuk.
+00:00:27,200 --> 00:00:28,280
+dan tukar barang guna
 
 25
-00:00:31,830 --> 00:00:33,000
-Bila habis kontrak,
+00:00:28,340 --> 00:00:29,360
+habis pun termasuk.
 
 26
-00:00:33,240 --> 00:00:34,090
-barang tu jadi milik
+00:00:29,780 --> 00:00:30,700
+Bila habis kontrak,
 
 27
-00:00:34,130 --> 00:00:34,620
-awak.
+00:00:31,140 --> 00:00:31,880
+barang tu jadi milik
 
 28
-00:00:34,880 --> 00:00:35,990
-Tak payah bayar bulanan
+00:00:31,940 --> 00:00:32,200
+awak.
 
 29
-00:00:36,030 --> 00:00:36,590
-lagi.
+00:00:32,760 --> 00:00:33,820
+Tak payah bayar bulanan
 
 30
-00:00:36,930 --> 00:00:38,270
-Ada untuk peti sejuk,
+00:00:33,860 --> 00:00:34,160
+lagi.
 
 31
-00:00:38,550 --> 00:00:40,530
-mesin basuh, aircond,
+00:00:34,780 --> 00:00:35,960
+Ada untuk peti sejuk,
 
 32
-00:00:40,810 --> 00:00:42,260
-penapis air, penapis
+00:00:36,400 --> 00:00:38,380
+mesin basuh, aircond,
 
 33
-00:00:42,350 --> 00:00:43,760
-udara dan TV.
+00:00:38,780 --> 00:00:40,420
+penapis air, penapis
 
 34
-00:00:44,140 --> 00:00:45,390
-Jadi mana paling best?
+00:00:40,500 --> 00:00:41,380
+udara dan TV.
 
 35
-00:00:45,660 --> 00:00:46,600
-Kalau nak simpan duit
+00:00:41,920 --> 00:00:42,880
+Jadi mana paling best?
 
 36
-00:00:46,640 --> 00:00:47,660
-tunai dan tak nak pening
+00:00:43,240 --> 00:00:44,120
+Kalau nak simpan duit
 
 37
-00:00:47,700 --> 00:00:49,240
-pasal servis, LG
+00:00:44,180 --> 00:00:45,380
+tunai dan tak nak pening
 
 38
-00:00:49,280 --> 00:00:50,180
-Subscribe memang
+00:00:45,420 --> 00:00:46,700
+pasal servis, LG
 
 39
-00:00:50,220 --> 00:00:50,840
-berbaloi.
+00:00:46,760 --> 00:00:47,800
+Subscribe memang
 
 40
-00:00:51,120 --> 00:00:52,230
-Datang LG Subscribe
+00:00:47,820 --> 00:00:48,300
+berbaloi.
 
 41
-00:00:52,270 --> 00:00:53,420
-Kipmall Bangi, tengok
+00:00:48,800 --> 00:00:50,020
+Datang LG Subscribe, KIP
 
 42
-00:00:53,470 --> 00:00:53,980
-sendiri.
+00:00:50,060 --> 00:00:50,560
+Mall Bangi.
 
 43
-00:00:54,190 --> 00:00:55,880
-Follow, share dan like!
+00:00:50,860 --> 00:00:51,460
+Tengok sendiri.
+
+44
+00:00:51,840 --> 00:00:53,500
+Follow, share dan like.
