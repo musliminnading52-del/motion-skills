@@ -1,234 +1,219 @@
 import React from "react";
 import { AbsoluteFill, Composition, Img, OffthreadVideo, Sequence, getStaticFiles, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
-import { C, DUR, FONT, FPS, H, W, WORDS, at, back, eo, f, ip } from "./lib";
+import { DUR, FONT, FPS, H, W, at, back, eo, f, ip } from "./lib";
 
-// Every cue hangs off a spoken phrase (see lib.at), so a re-render of the A-roll only needs a new timing.json.
+// Style: dark cool grade, glowing electric-blue keywords with small white italic lead-ins, thin neon HUD boxes
+// with numbered nodes, "No. n" badges and a node network for the products. Every cue hangs off a spoken phrase.
+const BLUE = "#3b74ff";
+const GLOW = "0 0 10px rgba(70,130,255,0.95), 0 0 28px rgba(40,95,255,0.8), 0 0 60px rgba(30,70,255,0.55)";
+const LINE = "rgba(110,160,255,0.95)";
+const BOXGLOW = "0 0 12px rgba(60,120,255,0.9), inset 0 0 12px rgba(60,120,255,0.35)";
+
 const K = {
-  ramai: at("Ramai tersalah"),
   cash: at("Kalau beli cash"), c1: at("duit besar"), c2: at("satu hingga dua"), c3: at("Lepas tu"),
   sub: at("Kalau ambil LG"), s1: at("tak ada bayaran"), s2: at("Bayar bulanan je"), s3: at("Waranti lima"), s4: at("Servis penyelenggaraan"),
-  own: at("Bila habis kontrak"), milik: at("jadi milik awak"),
+  own: at("Bila habis kontrak"),
   prod: at("Ada untuk"),
   items: ["peti sejuk", "mesin basuh", "aircond", "penapis air", "penapis udara", "TV"].map((p) => at(p)),
-  verdict: at("Jadi mana"), win: at("LG Subscribe memang"),
+  verdict: at("Jadi mana"),
   cta: at("Datang LG"), follow: at("Follow"), share: at("share"), like: at("like"),
 };
 const END = DUR;
-const PANELS: [number, number][] = [[K.cash, K.own], [K.prod, END]]; // captions step aside while a card carries the words
-
 const useT = () => useCurrentFrame() / FPS;
 
-/* ---------- building blocks ---------- */
-const Panel: React.FC<{ from: number; to: number; top?: number; bg?: string; children: React.ReactNode }> = ({ from, to, top = 1175, bg = "rgba(255,255,255,0.97)", children }) => {
+/* ---------- kinetic type: small italic lead + big glowing keyword ---------- */
+type Beat = { t: number; lead?: string; key: string; sub?: string };
+const BEATS: Beat[] = [
+  { t: at("Nak beli"), lead: "nak beli barang LG", key: "cash?" },
+  { t: at("ke ansuran"), lead: "atau", key: "ansuran?" },
+  { t: at("Ramai tersalah"), lead: "ramai yang", key: "tersalah", sub: "pilih" },
+  { t: at("Jom saya"), lead: "jom saya terangkan", key: "bezanya" },
+  { t: K.own, lead: "bila habis kontrak", key: "barang tu" },
+  { t: at("jadi milik"), lead: "jadi", key: "milik awak" },
+  { t: at("Tak payah"), lead: "tak payah bayar", key: "bulanan", sub: "lagi" },
+  { t: K.verdict, lead: "jadi mana", key: "paling best?" },
+  { t: at("Kalau nak simpan"), lead: "nak simpan duit tunai", key: "tak pening", sub: "pasal servis" },
+  { t: at("LG Subscribe memang"), lead: "LG Subscribe memang", key: "berbaloi" },
+];
+// a beat runs until the next beat or the next HUD scene, whichever comes first
+const STOPS = [K.cash, K.sub, K.prod, K.cta, END].concat(BEATS.map((b) => b.t)).sort((a, b) => a - b);
+const stopAfter = (t: number) => STOPS.find((s) => s > t + 0.01) ?? END;
+
+const Kinetic: React.FC = () => {
   const t = useT();
-  if (t < from - 0.05 || t > to + 0.4) return null;
-  const k = ip(t, [from, from + 0.35], [0, 1], eo) * ip(t, [to, to + 0.3], [1, 0]);
+  const b = [...BEATS].reverse().find((x) => t >= x.t - 0.05);
+  if (!b) return null;
+  const end = stopAfter(b.t);
+  if (t > end) return null;
+  const out = ip(t, [end - 0.12, end], [1, 0]);
+  const kIn = ip(t, [b.t + 0.05, b.t + 0.32], [0, 1], eo);
+  const lead = ip(t, [b.t - 0.05, b.t + 0.2], [0, 1], eo);
+  const sub = ip(t, [b.t + 0.35, b.t + 0.6], [0, 1], eo);
+  const flick = t - b.t < 0.4 ? 0.75 + 0.25 * Math.abs(Math.sin((t - b.t) * 60)) : 1; // neon switch-on flicker
+  const size = b.key.length > 9 ? 124 : 150;
   return (
-    <div style={{ position: "absolute", left: 56, right: 56, top, transform: `translateY(${(1 - k) * 140}px) scale(${0.96 + 0.04 * k})`, opacity: k,
-      background: bg, borderRadius: 40, padding: "28px 36px", boxShadow: "0 24px 60px rgba(0,0,0,0.35)", fontFamily: FONT }}>
-      {children}
+    <div style={{ position: "absolute", top: 930, width: "100%", textAlign: "center", fontFamily: FONT, opacity: out }}>
+      {b.lead && <div style={{ fontSize: 46, fontStyle: "italic", fontWeight: 500, color: "#fff", opacity: lead, transform: `translateX(${(1 - lead) * -40}px)`,
+        textShadow: "0 2px 12px rgba(0,0,0,0.8)", marginBottom: -6 }}>{b.lead}</div>}
+      <div style={{ fontSize: size, fontWeight: 900, letterSpacing: -4, lineHeight: 1, color: "#6f9dff",
+        WebkitTextStroke: "2px rgba(190,215,255,0.9)", textShadow: GLOW, opacity: kIn * flick,
+        transform: `translateY(${(1 - kIn) * 50}px) scale(${0.9 + 0.1 * kIn})`, filter: `blur(${(1 - kIn) * 10}px)` }}>{b.key}</div>
+      {b.sub && <div style={{ fontSize: 46, fontStyle: "italic", fontWeight: 500, color: "#fff", opacity: sub, marginTop: 4, textShadow: "0 2px 12px rgba(0,0,0,0.8)" }}>{b.sub}</div>}
     </div>
   );
 };
 
-const Header: React.FC<{ label: string; color: string; sub?: string }> = ({ label, color, sub }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 22 }}>
-    <div style={{ background: color, color: "#fff", fontWeight: 900, fontSize: 52, padding: "8px 26px", borderRadius: 18, letterSpacing: 1 }}>{label}</div>
-    {sub && <div style={{ fontSize: 34, fontWeight: 700, color: C.slate }}>{sub}</div>}
-  </div>
-);
-
-const Bullet: React.FC<{ t0: number; good: boolean; text: React.ReactNode }> = ({ t0, good, text }) => {
+/* ---------- HUD pieces ---------- */
+const Badge: React.FC<{ n: number; t0: number; t1: number; label: string }> = ({ n, t0, t1, label }) => {
   const t = useT();
-  const k = ip(t, [t0, t0 + 0.3], [0, 1], back);
+  if (t < t0 - 0.05 || t > t1) return null;
+  const k = ip(t, [t0, t0 + 0.35], [0, 1], back) * ip(t, [t1 - 0.15, t1], [1, 0]);
+  const spark = ip(t, [t0 + 0.2, t0 + 0.6], [0, 1], eo);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 22, margin: "10px 0", opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * -60}px)` }}>
-      <div style={{ width: 66, height: 66, flex: "0 0 66px", borderRadius: 33, background: good ? C.green : C.red, color: "#fff", fontSize: 44, fontWeight: 900,
-        display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${k})` }}>{good ? "✓" : "✕"}</div>
-      <div style={{ fontSize: 42, fontWeight: 800, color: C.ink, lineHeight: 1.15 }}>{text}</div>
+    <div style={{ position: "absolute", top: 960, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 22, fontFamily: FONT, opacity: Math.min(1, k * 1.5) }}>
+      <div style={{ position: "relative", width: 130, height: 130, borderRadius: 65, border: `3px solid ${LINE}`, boxShadow: BOXGLOW, background: "rgba(10,20,60,0.35)",
+        display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${k})`, color: "#fff", fontWeight: 900, fontSize: 40, textShadow: GLOW }}>
+        No.{n}
+        <div style={{ position: "absolute", right: -6, top: 6, fontSize: 34, color: "#fff", opacity: spark, transform: `rotate(${spark * 90}deg) scale(${0.5 + spark * 0.5})`, textShadow: GLOW }}>✦</div>
+      </div>
+      <div style={{ fontSize: 76, fontWeight: 900, letterSpacing: -2, color: "#6f9dff", WebkitTextStroke: "1.5px rgba(190,215,255,0.9)", textShadow: GLOW, transform: `translateX(${(1 - k) * 40}px)` }}>{label}</div>
     </div>
   );
 };
 
-const Fine: React.FC = () => (
-  <div style={{ marginTop: 16, fontSize: 22, color: "#6b7280", fontWeight: 600 }}>*Tertakluk terma &amp; syarat LG. Sumber: lg.com/my/lg-subscribe</div>
-);
-
-/* ---------- scenes ---------- */
-const Hook: React.FC = () => {
+const Row: React.FC<{ i: number; t0: number; good: boolean; text: string }> = ({ i, t0, good, text }) => {
   const t = useT();
-  if (t > K.cash + 0.3) return null;
-  const out = ip(t, [K.cash - 0.1, K.cash + 0.25], [1, 0]);
-  const a = ip(t, [0.15, 0.5], [0, 1], back), b = ip(t, [0.55, 0.9], [0, 1], back), vs = ip(t, [0.9, 1.15], [0, 1], back);
-  const st = ip(t, [K.ramai, K.ramai + 0.22], [0, 1], back);
-  const pill = (txt: string, bg: string, k: number, dir: number): React.CSSProperties => ({
-    background: bg, color: "#fff", fontSize: 92, fontWeight: 900, padding: "14px 40px", borderRadius: 28, transform: `translateX(${(1 - k) * dir * 300}px) rotate(${dir * -3}deg)`, opacity: k, boxShadow: "0 16px 40px rgba(0,0,0,0.35)" });
+  const k = ip(t, [t0, t0 + 0.3], [0, 1], eo);
   return (
-    <AbsoluteFill style={{ fontFamily: FONT, opacity: out }}>
-      <div style={{ position: "absolute", top: 860, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
-        <div style={pill("CASH", C.slate, a, -1)}>CASH</div>
-        <div style={{ fontSize: 64, fontWeight: 900, color: C.gold, transform: `scale(${vs})`, textShadow: "0 4px 16px rgba(0,0,0,0.6)" }}>VS</div>
-        <div style={pill("ANSURAN", C.lg, b, 1)}>ANSURAN</div>
-      </div>
-      <div style={{ position: "absolute", top: 1020, width: "100%", textAlign: "center", opacity: Math.min(1, st * 2) }}>
-        <span style={{ display: "inline-block", background: C.gold, color: C.ink, fontSize: 54, fontWeight: 900, padding: "10px 30px", borderRadius: 16, transform: `scale(${0.6 + 0.4 * st}) rotate(-2deg)` }}>Ramai tersalah pilih!</span>
-      </div>
-    </AbsoluteFill>
+    <div style={{ position: "relative", border: `2px solid ${LINE}`, boxShadow: BOXGLOW, borderRadius: 6, padding: "16px 22px", margin: "0 0 26px", background: "rgba(8,14,40,0.45)",
+      opacity: k, transform: `translateY(${(1 - k) * 24}px)`, clipPath: `inset(-30px ${(1 - k) * 100}% -30px -30px)` }}>
+      <span style={{ fontSize: 40, fontStyle: "italic", fontWeight: 600, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
+        <span style={{ color: good ? "#6ff3c8" : "#ff6b7d", fontStyle: "normal", fontWeight: 900, marginRight: 14 }}>{good ? "✓" : "✕"}</span>{text}
+      </span>
+      <div style={{ position: "absolute", right: -18, top: -18, width: 36, height: 36, borderRadius: 18, background: BLUE, color: "#fff", fontWeight: 900, fontSize: 22,
+        display: "flex", alignItems: "center", justifyContent: "center", boxShadow: BOXGLOW }}>{i}</div>
+      <div style={{ position: "absolute", left: -5, top: -5, width: 9, height: 9, background: "#cfe0ff", boxShadow: BOXGLOW }} />
+      <div style={{ position: "absolute", left: -5, bottom: -5, width: 9, height: 9, background: "#cfe0ff", boxShadow: BOXGLOW }} />
+    </div>
   );
 };
 
-const Cash: React.FC = () => (
-  <Panel from={K.cash} to={K.sub - 0.15}>
-    <Header label="BELI CASH" color={C.slate} />
-    <Bullet t0={K.c1} good={false} text="Bayar penuh sekali gus" />
-    <Bullet t0={K.c2} good={false} text="Waranti 1 hingga 2 tahun" />
-    <Bullet t0={K.c3} good={false} text="Servis & rosak: tanggung sendiri" />
-  </Panel>
-);
-
-const Subscribe: React.FC = () => (
-  <Panel from={K.sub} to={K.own - 0.15}>
-    <Header label="LG SUBSCRIBE" color={C.lg} sub="ansuran bulanan" />
-    <Bullet t0={K.s1} good text="Tiada bayaran pendahuluan" />
-    <Bullet t0={K.s2} good text="Bayar bulanan je" />
-    <Bullet t0={K.s3} good text={<>Waranti <span style={{ color: C.lg }}>5 atau 7 tahun</span>*</>} />
-    <Bullet t0={K.s4} good text="Servis + tukar barang guna habis" />
-    <Fine />
-  </Panel>
-);
-
-const Own: React.FC = () => {
+const Cursor: React.FC<{ path: [number, number, number][] }> = ({ path }) => {
   const t = useT();
-  if (t < K.own - 0.05 || t > K.prod + 0.3) return null;
-  const k = ip(t, [K.own, K.own + 0.3], [0, 1], eo) * ip(t, [K.prod - 0.1, K.prod + 0.2], [1, 0]);
-  const s = ip(t, [K.milik, K.milik + 0.18], [2.2, 1], eo);
-  const so = ip(t, [K.milik, K.milik + 0.1], [0, 1]);
+  if (t < path[0][0] || t > path[path.length - 1][0]) return null;
+  const seg = Math.max(0, path.findIndex((p, i) => i === path.length - 1 || t < path[i + 1][0]));
+  const [t0, x0, y0] = path[seg]; const [t1, x1, y1] = path[Math.min(seg + 1, path.length - 1)];
+  const u = t1 > t0 ? ip(t, [t0, Math.min(t1, t0 + 0.5)], [0, 1]) : 1;
   return (
-    <AbsoluteFill style={{ fontFamily: FONT, opacity: k }}>
-      <div style={{ position: "absolute", top: 860, width: "100%", textAlign: "center" }}>
-        <span style={{ background: "rgba(17,19,24,0.85)", color: "#fff", fontSize: 50, fontWeight: 800, padding: "12px 30px", borderRadius: 18 }}>Habis kontrak</span>
-      </div>
-      <div style={{ position: "absolute", top: 970, width: "100%", textAlign: "center", opacity: so }}>
-        <span style={{ display: "inline-block", border: `10px solid ${C.green}`, color: C.green, background: "rgba(255,255,255,0.92)", fontSize: 110, fontWeight: 900,
-          padding: "6px 40px", borderRadius: 26, transform: `scale(${s}) rotate(-6deg)` }}>MILIK AWAK</span>
-      </div>
-    </AbsoluteFill>
+    <svg style={{ position: "absolute", left: x0 + (x1 - x0) * u, top: y0 + (y1 - y0) * u, filter: "drop-shadow(0 0 8px rgba(60,200,255,0.9))" }} width="70" height="70" viewBox="0 0 24 24">
+      <path d="M3 2 L21 11 L13 13 L10 21 Z" fill="#35d4ff" stroke="#e8fbff" strokeWidth="1" />
+    </svg>
   );
 };
 
-const PRODUCTS: [string, string][] = [["fridge", "Peti sejuk"], ["washer", "Mesin basuh"], ["ac", "Aircond"], ["water", "Penapis air"], ["air", "Penapis udara"], ["tv", "TV"]];
-const Products: React.FC = () => {
+const HudList: React.FC<{ t0: number; t1: number; rows: [number, string][]; good: boolean; fine?: boolean }> = ({ t0, t1, rows, good, fine }) => {
   const t = useT();
+  if (t < t0 || t > t1) return null;
+  const o = ip(t, [t1 - 0.15, t1], [1, 0]);
   return (
-    <Panel from={K.prod} to={K.verdict - 0.15} top={1150} bg="rgba(255,255,255,0.98)">
-      <Header label="ADA UNTUK" color={C.lg} />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-        {PRODUCTS.map(([img, name], i) => {
-          const k = ip(t, [K.items[i], K.items[i] + 0.3], [0, 1], back);
-          return (
-            <div key={img} style={{ opacity: Math.min(1, k * 2), transform: `scale(${0.5 + 0.5 * k})`, textAlign: "center" }}>
-              <div style={{ height: 165, borderRadius: 22, background: "#f3f4f6", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                <Img src={staticFile(`img/${img}.jpg`)} style={{ maxWidth: "92%", maxHeight: "92%", objectFit: "contain", mixBlendMode: "multiply" }} />
-              </div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: C.ink, marginTop: 6 }}>{name}</div>
+    <div style={{ position: "absolute", left: 130, right: 130, top: 900, fontFamily: FONT, opacity: o }}>
+      {rows.map(([rt, txt], i) => <Row key={i} i={i + 1} t0={rt} good={good} text={txt} />)}
+      {fine && <div style={{ fontSize: 22, color: "rgba(255,255,255,0.75)", fontStyle: "italic", textAlign: "center" }}>*Tertakluk terma &amp; syarat LG · lg.com/my/lg-subscribe</div>}
+    </div>
+  );
+};
+
+/* ---------- product network around the head ---------- */
+const PRODUCTS: [string, string, number, number][] = [
+  ["fridge", "Peti sejuk", 40, 250], ["washer", "Mesin basuh", 30, 520], ["ac", "Aircond", 60, 790],
+  ["water", "Penapis air", 820, 250], ["air", "Penapis udara", 830, 520], ["tv", "TV", 800, 790],
+];
+const HUB = { x: 540, y: 1180 };
+const Network: React.FC = () => {
+  const t = useT();
+  const t1 = K.verdict;
+  if (t < K.prod - 0.05 || t > t1) return null;
+  const o = ip(t, [t1 - 0.2, t1], [1, 0]);
+  const hub = ip(t, [K.prod, K.prod + 0.35], [0, 1], back);
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT, opacity: o }}>
+      <svg width={W} height={H} style={{ position: "absolute", filter: "drop-shadow(0 0 6px rgba(70,130,255,0.9))" }}>
+        {PRODUCTS.map(([img, , x, y], i) => {
+          const k = ip(t, [K.items[i], K.items[i] + 0.35], [0, 1], eo);
+          const cx = x + 110, cy = y + 100;
+          return <line key={img} x1={HUB.x} y1={HUB.y} x2={HUB.x + (cx - HUB.x) * k} y2={HUB.y + (cy - HUB.y) * k} stroke={LINE} strokeWidth={3} />;
+        })}
+      </svg>
+      <div style={{ position: "absolute", left: HUB.x - 200, top: HUB.y - 55, width: 400, height: 110, borderRadius: 55, border: `3px solid ${LINE}`, boxShadow: BOXGLOW,
+        background: "rgba(10,20,60,0.7)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${hub})`,
+        fontSize: 46, fontWeight: 900, color: "#fff", textShadow: GLOW }}>LG Subscribe</div>
+      <div style={{ position: "absolute", top: HUB.y + 75, width: "100%", textAlign: "center", fontSize: 42, fontStyle: "italic", color: "#fff", opacity: hub, textShadow: "0 2px 10px #000" }}>ada untuk</div>
+      {PRODUCTS.map(([img, name, x, y], i) => {
+        const k = ip(t, [K.items[i] + 0.1, K.items[i] + 0.4], [0, 1], back);
+        return (
+          <div key={img} style={{ position: "absolute", left: x, top: y, width: 220, opacity: Math.min(1, k * 2), transform: `scale(${k})`, textAlign: "center" }}>
+            <div style={{ height: 190, borderRadius: 18, background: "#fff", border: `3px solid ${LINE}`, boxShadow: BOXGLOW, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              <Img src={staticFile(`img/${img}.jpg`)} style={{ maxWidth: "90%", maxHeight: "90%", objectFit: "contain" }} />
             </div>
-          );
-        })}
-      </div>
-    </Panel>
+            <div style={{ display: "inline-block", marginTop: 8, background: BLUE, color: "#fff", fontSize: 28, fontWeight: 800, padding: "4px 14px", borderRadius: 8, boxShadow: BOXGLOW }}>{name}</div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
   );
 };
 
-const ROWS: [string, string, string][] = [["Bayar awal", "Penuh", "RM0"], ["Waranti", "1–2 thn", "5–7 thn*"], ["Servis", "Sendiri", "Termasuk"], ["Jadi milik", "Terus", "Habis kontrak"]];
-const Verdict: React.FC = () => {
+/* ---------- verdict arc + CTA ---------- */
+const Arc: React.FC = () => {
   const t = useT();
-  const win = ip(t, [K.win, K.win + 0.35], [0, 1], back);
-  const cell: React.CSSProperties = { fontSize: 36, fontWeight: 800, padding: "10px 8px", textAlign: "center" };
+  const t0 = at("berbaloi");
+  if (t < t0 || t > K.cta) return null;
+  const k = ip(t, [t0, t0 + 0.5], [0, 1], eo);
   return (
-    <Panel from={K.verdict} to={K.cta - 0.15} top={1165}>
-      <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr 1.25fr", alignItems: "center", position: "relative" }}>
-        <div />
-        <div style={{ ...cell, color: C.slate, fontWeight: 900 }}>CASH</div>
-        <div style={{ ...cell, color: "#fff", background: C.lg, borderRadius: "18px 18px 0 0", fontWeight: 900, transform: `scale(${1 + 0.06 * win})` }}>
-          LG SUBSCRIBE {win > 0.5 ? "👑" : ""}
-        </div>
-        {ROWS.map(([lab, a, b], i) => {
-          const k = ip(t, [K.verdict + 0.25 + i * 0.4, K.verdict + 0.55 + i * 0.4], [0, 1], eo);
-          return (
-            <React.Fragment key={lab}>
-              <div style={{ ...cell, textAlign: "left", color: C.slate, opacity: k, fontSize: 34 }}>{lab}</div>
-              <div style={{ ...cell, color: C.ink, opacity: k }}>{a}</div>
-              <div style={{ ...cell, color: C.lg, opacity: k, background: `rgba(165,0,52,${0.06 + 0.1 * win})` }}>{b}</div>
-            </React.Fragment>
-          );
-        })}
-      </div>
-      <div style={{ marginTop: 18, textAlign: "center", fontSize: 44, fontWeight: 900, color: C.green, opacity: win, transform: `scale(${0.7 + 0.3 * win})` }}>Paling berbaloi: LG Subscribe ✓</div>
-      <Fine />
-    </Panel>
+    <svg width={W} height={H} style={{ position: "absolute", filter: "drop-shadow(0 0 8px rgba(70,130,255,0.95))", opacity: ip(t, [K.cta - 0.15, K.cta], [1, 0]) }}>
+      <path d="M 210 1190 Q 540 1310 870 1190" stroke={LINE} strokeWidth={5} fill="none" strokeDasharray="800" strokeDashoffset={800 * (1 - k)} strokeLinecap="round" />
+      <text x={862} y={1205} fontSize={52} fill="#fff" opacity={k}>✦</text>
+    </svg>
   );
 };
 
 const Cta: React.FC = () => {
   const t = useT();
-  const pill = (txt: string, t0: number) => {
-    const k = ip(t, [t0, t0 + 0.25], [0, 1], back);
-    return <div key={txt} style={{ background: C.lg, color: "#fff", fontSize: 42, fontWeight: 900, padding: "12px 30px", borderRadius: 40, transform: `scale(${k})`, opacity: Math.min(1, k * 2) }}>{txt}</div>;
+  if (t < K.cta - 0.05) return null;
+  const k = ip(t, [K.cta, K.cta + 0.4], [0, 1], eo);
+  const chip = (txt: string, t0: number, n: number) => {
+    const c = ip(t, [t0, t0 + 0.25], [0, 1], back);
+    return (
+      <div key={txt} style={{ position: "relative", border: `2px solid ${LINE}`, boxShadow: BOXGLOW, borderRadius: 6, padding: "10px 26px", background: "rgba(8,14,40,0.55)",
+        fontSize: 38, fontWeight: 800, fontStyle: "italic", color: "#fff", transform: `scale(${c})`, opacity: Math.min(1, c * 2) }}>
+        {txt}
+        <div style={{ position: "absolute", right: -14, top: -14, width: 28, height: 28, borderRadius: 14, background: BLUE, fontSize: 17, fontStyle: "normal", display: "flex", alignItems: "center", justifyContent: "center" }}>{n}</div>
+      </div>
+    );
   };
   return (
-    <Panel from={K.cta} to={END + 1} top={1175}>
-      <div style={{ display: "flex", gap: 26, alignItems: "center" }}>
-        <Img src={staticFile("img/kedai.jpg")} style={{ width: 330, height: 248, objectFit: "cover", borderRadius: 22 }} />
-        <div>
-          <Img src={staticFile("img/logo.jpg")} style={{ width: 300, mixBlendMode: "multiply" }} />
-          <div style={{ fontSize: 50, fontWeight: 900, color: C.ink, lineHeight: 1.1, marginTop: 8 }}>Kipmall Bangi</div>
-          <div style={{ fontSize: 32, fontWeight: 700, color: C.slate, marginTop: 6 }}>Datang, tengok sendiri</div>
-        </div>
+    <div style={{ position: "absolute", left: 90, right: 90, top: 860, fontFamily: FONT, opacity: k, transform: `translateY(${(1 - k) * 30}px)` }}>
+      <div style={{ textAlign: "center", fontSize: 44, fontStyle: "italic", color: "#fff", textShadow: "0 2px 10px #000" }}>datang tengok sendiri di</div>
+      <div style={{ textAlign: "center", fontSize: 112, fontWeight: 900, letterSpacing: -3, color: "#6f9dff", WebkitTextStroke: "2px rgba(190,215,255,0.9)", textShadow: GLOW, lineHeight: 1.05 }}>Kipmall Bangi</div>
+      <div style={{ display: "flex", gap: 20, alignItems: "center", justifyContent: "center", marginTop: 18 }}>
+        <Img src={staticFile("img/kedai.jpg")} style={{ width: 300, height: 190, objectFit: "cover", borderRadius: 10, border: `3px solid ${LINE}`, boxShadow: BOXGLOW }} />
+        <Img src={staticFile("img/logo.jpg")} style={{ width: 300, borderRadius: 10, border: `3px solid ${LINE}`, boxShadow: BOXGLOW }} />
       </div>
-      <div style={{ display: "flex", gap: 18, justifyContent: "center", marginTop: 26 }}>
-        {pill("Follow", K.follow)}{pill("Share", K.share)}{pill("Like ♥", K.like)}
+      <div style={{ display: "flex", gap: 30, justifyContent: "center", marginTop: 30 }}>
+        {chip("Follow", K.follow, 1)}{chip("Share", K.share, 2)}{chip("Like", K.like, 3)}
       </div>
-    </Panel>
-  );
-};
-
-/* ---------- captions: 1–3 word groups, current word in gold ---------- */
-const GROUPS = (() => {
-  const g: number[][] = []; let cur: number[] = [];
-  WORDS.forEach((w, i) => {
-    cur.push(i);
-    if (cur.length === 3 || /[.,?!]$/.test(w.w) || (WORDS[i + 1] && WORDS[i + 1].s - w.e > 0.25)) { g.push(cur); cur = []; }
-  });
-  if (cur.length) g.push(cur);
-  return g;
-})();
-const Captions: React.FC = () => {
-  const t = useT();
-  if (PANELS.some(([a, b]) => t >= a - 0.1 && t < b)) return null;
-  const grp = GROUPS.find((g) => t >= WORDS[g[0]].s - 0.05 && t < WORDS[g[g.length - 1]].e + 0.15);
-  if (!grp) return null;
-  const k = ip(t, [WORDS[grp[0]].s - 0.05, WORDS[grp[0]].s + 0.08], [0.85, 1], eo);
-  return (
-    <div style={{ position: "absolute", top: 1348, width: "100%", textAlign: "center", fontFamily: FONT, transform: `scale(${k})` }}>
-      {grp.map((i) => {
-        const on = t >= WORDS[i].s && t < WORDS[i].e + 0.1;
-        return (
-          <span key={i} style={{ fontSize: 72, fontWeight: 900, margin: "0 10px", color: on ? C.gold : "#fff", textTransform: "uppercase",
-            WebkitTextStroke: "3px #000", paintOrder: "stroke fill", textShadow: "0 6px 18px rgba(0,0,0,0.55)" }}>{WORDS[i].w.replace(/[.,?!]$/, "")}</span>
-        );
-      })}
     </div>
   );
 };
 
 /* ---------- sound ---------- */
 const SFX: [number, string, number][] = [
-  [0.15, "whoosh", 0.5], [0.55, "whoosh", 0.5], [0.9, "thump", 0.8], [K.ramai, "pop", 0.6],
-  [K.cash, "whoosh", 0.55], [K.c1, "cash", 0.55], [K.c2, "buzz", 0.35], [K.c3, "buzz", 0.35],
-  [K.sub, "whoosh", 0.55], [K.s1, "pop", 0.55], [K.s2, "pop", 0.55], [K.s3, "pop", 0.55], [K.s4, "pop", 0.55],
-  [K.milik, "stamp", 0.9], [K.prod, "whoosh", 0.55], ...K.items.map((x): [number, string, number] => [x, "pop", 0.45]),
-  [K.verdict, "whoosh", 0.55], [K.win, "ding", 0.6], [K.cta, "whoosh", 0.55], [K.follow, "pop", 0.5], [K.share, "pop", 0.5], [K.like, "ding", 0.45],
+  ...BEATS.map((b): [number, string, number] => [b.t, "whoosh", 0.28]),
+  [K.cash, "shimmer", 0.45], [K.c1 + 0.05, "tick", 0.5], [K.c2, "tick", 0.5], [K.c3, "tick", 0.5],
+  [K.sub, "shimmer", 0.45], [K.s1, "tick", 0.5], [K.s2, "tick", 0.5], [K.s3, "tick", 0.5], [K.s4, "tick", 0.5],
+  [at("jadi milik"), "thump", 0.6], [K.prod, "whoosh", 0.45], ...K.items.map((x): [number, string, number] => [x + 0.1, "pop", 0.4]),
+  [at("berbaloi"), "ding", 0.5], [K.cta, "shimmer", 0.45], [K.follow, "pop", 0.45], [K.share, "pop", 0.45], [K.like, "ding", 0.4],
 ];
 
 const AROLL = "video/aroll.mp4";
@@ -237,10 +222,21 @@ const hasAroll = () => getStaticFiles().some((s) => s.name === AROLL);
 export const Film: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     {hasAroll()
-      ? <OffthreadVideo src={staticFile(AROLL)} style={{ width: W, height: H, objectFit: "cover" }} />
-      : <AbsoluteFill style={{ background: "linear-gradient(#3a3f4b,#15171c)", color: "#888", fontSize: 60, fontFamily: FONT, alignItems: "center", justifyContent: "center" }}>A-ROLL</AbsoluteFill>}
-    <Hook /><Cash /><Subscribe /><Own /><Products /><Verdict /><Cta /><Captions />
-    <Audio src={staticFile("audio/music.wav")} volume={0.1} />
+      ? <OffthreadVideo src={staticFile(AROLL)} style={{ width: W, height: H, objectFit: "cover", filter: "brightness(0.78) contrast(1.12) saturate(0.78) hue-rotate(-6deg)" }} />
+      : <AbsoluteFill style={{ background: "linear-gradient(#3a3f4b,#15171c)" }} />}
+    {/* cool tint + vignette: the moody look the user asked to copy */}
+    <AbsoluteFill style={{ background: "linear-gradient(rgba(60,90,200,0.22), rgba(20,30,80,0.3))", mixBlendMode: "multiply" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%)" }} />
+    <Kinetic />
+    <Badge n={1} t0={K.cash} t1={K.c1} label="beli cash" />
+    <HudList t0={K.c1 - 0.05} t1={K.sub} good={false} rows={[[K.c1, "Bayar penuh sekali gus"], [K.c2, "Waranti 1–2 tahun je"], [K.c3, "Servis & rosak: tanggung sendiri"]]} />
+    <Cursor path={[[K.c1, 960, 860], [K.c2, 900, 1000], [K.c3, 920, 1150], [K.sub - 0.1, 940, 1300]]} />
+    <Badge n={2} t0={K.sub} t1={K.s1} label="LG Subscribe" />
+    <HudList t0={K.s1 - 0.05} t1={K.own} good fine rows={[[K.s1, "Tiada bayaran pendahuluan"], [K.s2, "Bayar bulanan je"], [K.s3, "Waranti 5 atau 7 tahun*"], [K.s4, "Servis + barang guna habis termasuk"]]} />
+    <Network />
+    <Arc />
+    <Cta />
+    <Audio src={staticFile("audio/music.wav")} volume={0.28} />
     {SFX.map(([t, n, v], i) => (
       <Sequence key={i} from={Math.max(0, f(t))} name={`sfx-${n}`}><Audio src={staticFile(`audio/${n}.wav`)} volume={v} /></Sequence>
     ))}

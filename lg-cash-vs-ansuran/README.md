@@ -1,6 +1,6 @@
 # LG: cash vs ansuran (talking head, 9:16, ~55 s)
 
-HeyGen A-roll (Muslimin Nading, black-sweater podcast look, own voice clone forced to Malay `ms` via create_speech then lip-synced) + Remotion overlays: CASH vs LG Subscribe cards, real LG product photos, scoreboard, Kipmall Bangi CTA, word captions, procedural SFX.
+Neon-blue kinetic style (glowing keywords + white italic lead-ins, numbered HUD boxes, No. badges, product node network, dark cool grade) over HeyGen A-roll (Muslimin Nading, black-sweater podcast look, own voice clone forced to Malay `ms` via create_speech then lip-synced) + Remotion overlays: CASH vs LG Subscribe cards, real LG product photos, scoreboard, Kipmall Bangi CTA, word captions, procedural SFX.
 
 Claims come from the official "Outright vs LG Subscribe" table and FAQ on https://www.lg.com/my/lg-subscribe/ (checked 15 Dec 2026):
 no upfront payment, monthly fee, 5 or 7 year warranty during subscription vs 1–2 years outright, maintenance + consumables included, product stays with the customer after the contract.
