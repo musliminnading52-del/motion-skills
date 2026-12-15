@@ -66,12 +66,12 @@ const Hook: React.FC = () => {
     background: bg, color: "#fff", fontSize: 92, fontWeight: 900, padding: "14px 40px", borderRadius: 28, transform: `translateX(${(1 - k) * dir * 300}px) rotate(${dir * -3}deg)`, opacity: k, boxShadow: "0 16px 40px rgba(0,0,0,0.35)" });
   return (
     <AbsoluteFill style={{ fontFamily: FONT, opacity: out }}>
-      <div style={{ position: "absolute", top: 170, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
+      <div style={{ position: "absolute", top: 860, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
         <div style={pill("CASH", C.slate, a, -1)}>CASH</div>
         <div style={{ fontSize: 64, fontWeight: 900, color: C.gold, transform: `scale(${vs})`, textShadow: "0 4px 16px rgba(0,0,0,0.6)" }}>VS</div>
         <div style={pill("ANSURAN", C.lg, b, 1)}>ANSURAN</div>
       </div>
-      <div style={{ position: "absolute", top: 330, width: "100%", textAlign: "center", opacity: Math.min(1, st * 2) }}>
+      <div style={{ position: "absolute", top: 1020, width: "100%", textAlign: "center", opacity: Math.min(1, st * 2) }}>
         <span style={{ display: "inline-block", background: C.gold, color: C.ink, fontSize: 54, fontWeight: 900, padding: "10px 30px", borderRadius: 16, transform: `scale(${0.6 + 0.4 * st}) rotate(-2deg)` }}>Ramai tersalah pilih!</span>
       </div>
     </AbsoluteFill>
@@ -106,10 +106,10 @@ const Own: React.FC = () => {
   const so = ip(t, [K.milik, K.milik + 0.1], [0, 1]);
   return (
     <AbsoluteFill style={{ fontFamily: FONT, opacity: k }}>
-      <div style={{ position: "absolute", top: 160, width: "100%", textAlign: "center" }}>
+      <div style={{ position: "absolute", top: 860, width: "100%", textAlign: "center" }}>
         <span style={{ background: "rgba(17,19,24,0.85)", color: "#fff", fontSize: 50, fontWeight: 800, padding: "12px 30px", borderRadius: 18 }}>Habis kontrak</span>
       </div>
-      <div style={{ position: "absolute", top: 270, width: "100%", textAlign: "center", opacity: so }}>
+      <div style={{ position: "absolute", top: 970, width: "100%", textAlign: "center", opacity: so }}>
         <span style={{ display: "inline-block", border: `10px solid ${C.green}`, color: C.green, background: "rgba(255,255,255,0.92)", fontSize: 110, fontWeight: 900,
           padding: "6px 40px", borderRadius: 26, transform: `scale(${s}) rotate(-6deg)` }}>MILIK AWAK</span>
       </div>
@@ -203,10 +203,6 @@ const GROUPS = (() => {
   if (cur.length) g.push(cur);
   return g;
 })();
-// The twin's training clip has a word burned in at chest height (~y 1365-1435); this plate sits over it for the whole film.
-const Plate: React.FC = () => (
-  <div style={{ position: "absolute", left: 120, right: 120, top: 1330, height: 140, borderRadius: 36, background: "rgba(10,10,14,0.62)", backdropFilter: "blur(14px)" }} />
-);
 const Captions: React.FC = () => {
   const t = useT();
   if (PANELS.some(([a, b]) => t >= a - 0.1 && t < b)) return null;
@@ -243,7 +239,7 @@ export const Film: React.FC = () => (
     {hasAroll()
       ? <OffthreadVideo src={staticFile(AROLL)} style={{ width: W, height: H, objectFit: "cover" }} />
       : <AbsoluteFill style={{ background: "linear-gradient(#3a3f4b,#15171c)", color: "#888", fontSize: 60, fontFamily: FONT, alignItems: "center", justifyContent: "center" }}>A-ROLL</AbsoluteFill>}
-    <Plate /><Hook /><Cash /><Subscribe /><Own /><Products /><Verdict /><Cta /><Captions />
+    <Hook /><Cash /><Subscribe /><Own /><Products /><Verdict /><Cta /><Captions />
     <Audio src={staticFile("audio/music.wav")} volume={0.1} />
     {SFX.map(([t, n, v], i) => (
       <Sequence key={i} from={Math.max(0, f(t))} name={`sfx-${n}`}><Audio src={staticFile(`audio/${n}.wav`)} volume={v} /></Sequence>
