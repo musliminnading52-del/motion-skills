@@ -112,7 +112,7 @@ function sceneOpts(t) {
   if (s === 'lift' || s === 'r1') o.suds = s === 'lift' && t > at(20) ? 'all' : null;
   if (s === 'r2') o.baskets = clamp(sp(t, T.r2 + 0.1, SPRING.bouncy), 0, 1.2);
   if (s === 'r3') o.display = t < at(115) ? { top: 'AI DD', big: 'KESAN...', col: '#7fd4ff' } : t < at(118) ? { top: 'AI DD · BERAT', big: 'OK ✓', col: '#7fe0a8' } : { top: 'AI DD · KAIN', big: 'LEMBUT ✓', col: '#7fe0a8' };
-  if (s === 'recap') o.display = { top: 'SIAP', big: '✓', col: '#7fe0a8' };
+  if (s === 'recap') { o.display = { top: 'SIAP', big: '✓', col: '#7fe0a8' }; o.char.show = false; }
   return o;
 }
 
@@ -242,6 +242,15 @@ function captions(ctx, t) {
     });
   });
 }
+// the user's mascot (assets/mascot.png, cut out thighs-up) presents the recap from the right edge
+function mascot(ctx, t, IMG) {
+  if (!IMG.mascot || t < T.recap) return;
+  const k = sp(t, T.recap + 0.1, SPRING.snappy), im = IMG.mascot, h = 1000, w = (h * im.width) / im.height;
+  const bob = 6 * Math.sin((t - T.recap) * 2.2);
+  ctx.save(); ctx.globalAlpha = clamp(k * 1.5);
+  ctx.drawImage(im, W - w + 60 + (1 - clamp(k)) * 400, H - h - 280 + bob, w, h);
+  ctx.restore();
+}
 function cta(ctx, t) {
   const k = sp(t, at(140), SPRING.bouncy);
   if (k <= 0) return;
@@ -255,15 +264,17 @@ function cta(ctx, t) {
 let SET = null;
 M.film({
   fonts: [font(100, 900, DISPLAY), font(40, 700, UI)],
+  images: { mascot: 'assets/mascot.png' },
   hits: HITS,
   samples: 2,
   async init() {
     await G.initGL({ exposure: 0.95 });
     SET = roomSet();
   },
-  draw(ctx, u, t) {
+  draw(ctx, u, t, IMG) {
     G.renderSet(ctx, SET, t, u, sceneOpts(t));
     vignette(ctx);
+    mascot(ctx, t, IMG);
     sceneTags(ctx, t);
     hud(ctx, t);
     captions(ctx, t);

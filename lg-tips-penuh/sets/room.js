@@ -86,24 +86,48 @@ export function roomSet() {
   const shocks = [-0.33, 0.33].map((x) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 12), shockM); s.position.set(x, 0.3, 0); s.rotation.z = x * 0.7; wm.add(s); return s; });
   const inner = [motor, ...shocks];
 
-  // ---------------------------------------------------------------- character (chibi)
+  // ---------------------------------------------------------------- character (the user's mascot: red/white polo
+  // with LG on the sleeve, charcoal trousers, white-and-red sneakers, black undercut, warm brown skin)
   const ch = new THREE.Group(); scene.add(ch);
-  const skin = mat(0xf0c8a6, { roughness: 0.7 }), teal = mat(0x6cb3b0, { roughness: 0.85 }), grey = mat(0x4b4f58, { roughness: 0.85 });
-  const legs = [-0.1, 0.1].map((x) => { const l = cap(0.085, 0.3, grey); l.position.set(x, 0.24, 0); ch.add(l); return l; });
-  [-0.1, 0.1].forEach((x) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), mat(0x8a5a3c)); s.scale.set(1, 0.6, 1.4); s.position.set(x, 0.06, 0.04); ch.add(s); });
-  const body = cap(0.21, 0.32, teal); body.position.y = 0.66; ch.add(body);
-  const headG = new THREE.Group(); headG.position.y = 1.12; ch.add(headG);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 32, 24), skin); headG.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.305, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(0x3b2a22, { roughness: 0.8 }));
-  hair.rotation.x = -0.35; hair.position.set(0, 0.03, -0.02); headG.add(hair);
-  const eyeM = mat(0x111111, { roughness: 0.2 });
-  [-0.1, 0.1].forEach((x) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), eyeM); e.position.set(x, 0.0, 0.265); headG.add(e); const b = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), mat(0xf29a9a, { roughness: 1 })); b.position.set(x * 1.55, -0.08, 0.255); b.lookAt(x * 6, -0.5, 3); headG.add(b); });
+  const skin = mat(0xa8673f, { roughness: 0.65 }), pants = mat(0x2f3033, { roughness: 0.9 }), red = mat(0xd0202a, { roughness: 0.6 }), white = mat(0xf4f4f2, { roughness: 0.6 });
+  const polo = G.canvasTexture(512, 256);
+  polo.draw((c, w, h) => {                       // u wraps the body; the front faces +z at u = 0.25
+    c.fillStyle = '#d0202a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f4f4f2'; c.beginPath(); c.moveTo(w * 0.1, 0); c.lineTo(w * 0.4, 0); c.lineTo(w * 0.25, h * 0.62); c.closePath(); c.fill();
+    c.strokeStyle = '#f4f4f2'; c.lineWidth = 7; [0.14, 0.36].forEach((x) => { c.beginPath(); c.moveTo(w * x, h * 0.3); c.lineTo(w * x, h); c.stroke(); });
+    c.fillStyle = '#d0202a'; c.font = '900 22px Display, sans-serif'; c.textAlign = 'center'; c.fillText('PIONEER', w * 0.29, h * 0.2);
+  });
+  const legs = [-0.1, 0.1].map((x) => { const l = cap(0.085, 0.5, pants); l.position.set(x, 0.38, 0); ch.add(l); return l; });
+  [-0.1, 0.1].forEach((x) => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), white); s.scale.set(1, 0.55, 1.5); s.position.set(x, 0.06, 0.04); ch.add(s);
+    const sole = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), red); sole.scale.set(1.02, 0.55, 1.52); sole.position.copy(s.position); ch.add(sole);
+  });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.36, 6, 24), mat(0xffffff, { map: polo, roughness: 0.6 })); body.position.y = 0.98; ch.add(body);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 8, 20), red); collar.rotation.x = Math.PI / 2; collar.position.y = 1.27; ch.add(collar);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 12), skin); neck.position.y = 1.3; ch.add(neck);
+  const headG = new THREE.Group(); headG.position.y = 1.5; ch.add(headG);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), skin); head.scale.set(0.95, 1.08, 1); headG.add(head);
+  [-1, 1].forEach((sd) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), skin); e.scale.set(0.6, 1, 0.8); e.position.set(0.19 * sd, -0.01, -0.01); headG.add(e); });
+  const hairM = mat(0x15120f, { roughness: 0.75 });
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.208, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), hairM);    // the slicked top
+  hair.scale.set(1, 1.15, 1.05); hair.position.y = 0.035; hair.rotation.x = -0.12; headG.add(hair);
+  const eyeW = mat(0xffffff, { roughness: 0.3 }), iris = mat(0x3b2416, { roughness: 0.3 }), brow = mat(0x15120f);
+  [-0.075, 0.075].forEach((x) => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), eyeW); e.position.set(x, 0.02, 0.17); headG.add(e);
+    const ir = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 8), iris); ir.position.set(x, 0.02, 0.198); headG.add(ir);
+    const b = box(0.07, 0.014, 0.02, brow); b.position.set(x, 0.08, 0.18); b.rotation.z = x > 0 ? -0.12 : 0.12; headG.add(b);
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skin); nose.position.set(0, -0.03, 0.2); headG.add(nose);
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.007, 6, 16, Math.PI), mat(0x7a3b2e)); smile.position.set(0, -0.085, 0.185); smile.rotation.z = Math.PI; headG.add(smile);
   const arms = [-1, 1].map((sd) => {
-    const g = new THREE.Group(); g.position.set(0.26 * sd, 0.86, 0); ch.add(g);
-    const a = cap(0.07, 0.28, teal); a.position.y = -0.2; g.add(a);
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skin); h.position.y = -0.4; g.add(h);
+    const g = new THREE.Group(); g.position.set(0.25 * sd, 1.18, 0); ch.add(g);
+    const sleeve = cap(0.075, 0.12, red); sleeve.position.y = -0.09; g.add(sleeve);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.025, 16), white); band.position.y = -0.2; g.add(band);
+    const fore = cap(0.058, 0.26, skin); fore.position.y = -0.36; g.add(fore);
+    const hnd = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), skin); hnd.position.y = -0.53; g.add(hnd);
     return g;
   });
+  const watch = box(0.07, 0.05, 0.07, mat(0x111111, { roughness: 0.3 })); watch.position.y = -0.46; arms[1].add(watch);
   ch.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
   // ---------------------------------------------------------------- baskets (rule 2)
@@ -206,7 +230,7 @@ export function roomSet() {
       scene.updateMatrixWorld();
     },
     project(name, W, H) {
-      if (name === 'head') v.set(0, 1.12, 0), ch.localToWorld(v);
+      if (name === 'head') v.set(0, 1.5, 0), ch.localToWorld(v);
       else if (name === 'heavy' || name === 'light') v.set(0, 0.5, 0), (name === 'heavy' ? heavy : light).localToWorld(v);
       else v.set(...local[name]), wm.localToWorld(v);
       v.project(cam); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H];
