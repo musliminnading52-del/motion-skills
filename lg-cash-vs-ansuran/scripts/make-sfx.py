@@ -34,17 +34,30 @@ save("buzz", np.sign(np.sin(2 * np.pi * 110 * tt(0.32))) * ex(0.32, 6) * 0.5 + l
 save("cash", mix(hp(noise(0.04), 3000) * ex(0.04, 90), at(bell(2093, 0.9), 0.05), at(bell(2637, 0.9), 0.12) * 0.8), 0.7)
 save("stamp", mix(sweep(0.3, 120, 45) * ex(0.3, 10), lp(noise(0.12), 2500) * ex(0.12, 40) * 0.8), 0.95)
 
-# soft music bed: 96 bpm, warm pad + light kick/hat, 64 s
-bpm = 96; beat = 60 / bpm; D = 64.0; bed = np.zeros(int(D * sr))
-chords = [[220, 277.2, 329.6], [196, 246.9, 293.7], [174.6, 220, 261.6], [196, 246.9, 329.6]]  # A, G, F, G
-bar = beat * 4
-for i in range(int(D / bar)):
-    seg = tt(bar); env = np.minimum(1, seg / 0.4) * np.minimum(1, (bar - seg) / 0.4)
-    pad = sum(np.sin(2 * np.pi * f * seg) + 0.4 * np.sin(2 * np.pi * f * 2.001 * seg) for f in chords[i % 4]) * env * 0.12
-    s = int(i * bar * sr); bed[s:s + len(pad)] += pad[: len(bed) - s]
+# music bed: original dark/chill tech groove, 80 bpm half-time (mood of the reference reel, not its track), 58 s
+bpm = 80; beat = 60 / bpm; D = 58.0; n = int(D * sr); L = np.zeros(n); Rr = np.zeros(n)
+def put(buf, t, sig, g=1.0):
+    i = int(t * sr); sig = sig[: max(0, n - i)]
+    if i < n and len(sig): buf[i:i + len(sig)] += sig * g
+def both(t, sig, g=1.0, pan=0.0): put(L, t, sig, g * (1 - max(pan, 0))); put(Rr, t, sig, g * (1 + min(pan, 0)))
+chords = [[220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 329.6], [130.8, 196.0, 246.9, 329.6], [164.8, 196.0, 246.9, 293.7]]  # Am7 Fmaj7 Cmaj7 Em7
+roots = [55.0, 43.65, 65.4, 41.2]; bar = beat * 4
+for b in range(int(D / bar) + 1):
+    t0 = b * bar; c = chords[b % 4]; seg = tt(bar); env = np.minimum(1, seg / 0.8) * np.minimum(1, (bar - seg) / 0.6)
+    pad = sum(np.sin(2 * np.pi * f * seg + np.sin(2 * np.pi * 0.2 * seg)) + 0.5 * np.sin(2 * np.pi * f * 1.003 * seg) for f in c)
+    both(t0, lp(pad * env, 900) * 0.10)
+    sub = np.sin(2 * np.pi * roots[b % 4] * seg) * env; both(t0, sub * 0.22)
+    for k in range(8):  # pluck arp on 8ths
+        f = c[[0, 2, 1, 3, 2, 1, 3, 2][k]] * 2; d = 0.35
+        both(t0 + k * beat / 2, np.sin(2 * np.pi * f * tt(d)) * ex(d, 9) * 0.05, pan=0.3 if k % 2 else -0.3)
 for j in range(int(D / beat)):
-    s = int(j * beat * sr); k = sweep(0.2, 120, 45) * ex(0.2, 18) * 0.5; h = hp(noise(0.03), 6000) * ex(0.03, 120) * 0.12
-    bed[s:s + len(k)] += k[: len(bed) - s]
-    s2 = int((j + 0.5) * beat * sr); bed[s2:s2 + len(h)] += h[: max(0, len(bed) - s2)]
-save("music", bed * np.minimum(1, tt(D) / 1.5), 0.6)
+    t = j * beat
+    if j % 4 == 0 or (j % 4 == 2 and j % 8 == 6): both(t, sweep(0.3, 110, 42) * ex(0.3, 11), 0.5)  # kick
+    if j % 4 == 2: both(t, mix(hp(noise(0.18), 1500) * ex(0.18, 22) * 0.35, sweep(0.12, 300, 180) * ex(0.12, 30) * 0.2), 0.6)  # clap/snare
+    for h in range(2): both(t + h * beat / 2, hp(noise(0.03), 7000) * ex(0.03, 110), 0.08 if h else 0.05, pan=0.2)
+m = np.stack([L, Rr], 1) * np.minimum(1, tt(D) / 2.0)[:, None]; m = m / (np.abs(m).max() + 1e-9) * 0.6
+with wave.open(f"{OUT}/music.wav", "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((m * 32767).astype("<i2").tobytes())
+save("tick", mix(hp(noise(0.02), 4000) * ex(0.02, 200), np.sin(2 * np.pi * 2400 * tt(0.05)) * ex(0.05, 60) * 0.5), 0.6)
+save("shimmer", mix(*[at(bell(f, 1.2) * 0.6, i * 0.04) for i, f in enumerate([1568, 2093, 2637, 3136])]), 0.5)
 print("ok")
