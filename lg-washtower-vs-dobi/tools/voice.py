@@ -1,16 +1,11 @@
-"""Voiceover with Chatterbox Multilingual (MIT), the engine Voicebox uses for Malay.
+"""Voiceover in the sample voice through the repo's Voicebox tool (see the `vo` skill).
 
-pip install chatterbox-tts   (Python 3.11; downloads the model on first run)
-python tools/voice.py [reference.wav]   -> audio/vo.mp3, lines separated by 2 s of silence
-A reference recording (about 10 s) clones that voice: only use one whose owner agreed.
+python3 tools/voice.py   -> audio/vo.mp3, lines separated by 2 s of silence
+Needs tools/vo/sample.mp3 and sample.txt, and Voicebox (the app, or tools/vo/setup.sh).
 """
 import subprocess
 import sys
 from pathlib import Path
-
-import torch
-import torchaudio
-from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
 ROOT = Path(__file__).resolve().parent.parent
 LINES = [  # brand names respelled so the Malay voice says them properly
@@ -19,23 +14,22 @@ LINES = [  # brand names respelled so the Malay voice says them properly
     'Sekarang, bawa pengalaman dobi ke rumah. Ini El Ji Wash Tower.',
     'Basuh sampai dua puluh lima kilo. Kering sampai dua puluh kilo. Dua dalam satu menara, panel kawalan di tengah.',
     'Tak perlu lagi beratur di dobi. Masa yang ada boleh diluangkan bersama keluarga.',
-    'Stop beratur di dobi! Datang ke El Ji Subscribe, Kip Mall Bangi, atau WhatsApp sekarang.',
+    'Berhenti beratur di dobi! Datang ke El Ji Subscribe, Kip Mall Bangi, atau WhatsApp sekarang.',
 ]
 
 
 def main():
-    torch.manual_seed(7)
-    model = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
-    extra = {'audio_prompt_path': sys.argv[1]} if len(sys.argv) > 1 else {}
-    parts = []
-    for line in LINES:
-        wav = model.generate(line, language_id='ms', **extra)
-        parts += [wav, torch.zeros(1, 2 * model.sr)]
     out = ROOT / 'audio'
     out.mkdir(exist_ok=True)
-    torchaudio.save(str(out / 'vo.wav'), torch.cat(parts[:-1], dim=1), model.sr)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(out / 'vo.wav'), '-b:a', '192k', str(out / 'vo.mp3')],
-                   check=True)
+    inputs = []
+    for i, line in enumerate(LINES):
+        part = out / f'line{i + 1}.mp3'
+        subprocess.run([sys.executable, str(ROOT.parent / 'tools/vo/vo.py'), line, '-o', str(part)], check=True)
+        inputs += ['-i', str(part)]
+    pads = ''.join(f'[{i}:a]apad=pad_dur={2 if i < len(LINES) - 1 else 0}[p{i}];' for i in range(len(LINES)))
+    joined = ''.join(f'[p{i}]' for i in range(len(LINES)))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex',
+                    f'{pads}{joined}concat=n={len(LINES)}:v=0:a=1', str(out / 'vo.mp3')], check=True)
 
 
 if __name__ == '__main__':

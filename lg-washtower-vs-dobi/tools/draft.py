@@ -26,7 +26,7 @@ CAPTIONS = [  # per VO line, split into caption-sized chunks
     ['Sekarang, bawa pengalaman', 'dobi ke rumah.', 'Ini LG WashTower.'],
     ['Basuh sampai 25KG.', 'Kering sampai 20KG.', 'Dua dalam satu menara,', 'panel kawalan di tengah.'],
     ['Tak perlu lagi beratur di dobi.', 'Masa yang ada boleh', 'diluangkan bersama keluarga.'],
-    ['Stop beratur di dobi!', 'Datang ke LG Subscribe', 'KIPMall Bangi,', 'atau WhatsApp sekarang.'],
+    ['Berhenti beratur di dobi!', 'Datang ke LG Subscribe', 'KIPMall Bangi,', 'atau WhatsApp sekarang.'],
 ]
 PEOPLE = (1, 2, 3, 4, 5, 6, 13, 14, 15)
 
