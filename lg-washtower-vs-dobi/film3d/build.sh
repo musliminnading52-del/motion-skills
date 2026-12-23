@@ -24,4 +24,6 @@ done
 ffmpeg -y -v error -f concat -safe 0 -i $O/parts/list.txt -i $O/music.wav $inputs -filter_complex \
   "$delays${mix}amix=inputs=6:normalize=0,apad=whole_dur=60,asplit[vo][key];[1:a]volume=0.3[m];[m][key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=350[duck];[duck][vo]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5[a]" \
   -map 0:v -map "[a]" -t 60 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart $O/video3d.mp4
+# self-check: 1080x1920, 1800 frames
+ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames -of csv=p=0 $O/video3d.mp4 | grep -qx '1080,1920,1800' || { echo "bad output"; exit 1; }
 echo "wrote $O/video3d.mp4"
