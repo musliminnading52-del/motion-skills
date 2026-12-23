@@ -1,38 +1,52 @@
-"""Voiceover in the sample voice through the repo's Voicebox tool (see the `vo` skill).
+"""Voiceover: a Malaysian neural voice gives the delivery, voice conversion gives it the sample's timbre.
 
-python3 tools/voice.py   -> audio/vo.mp3, lines separated by 2 s of silence
-Needs tools/vo/sample.mp3 and sample.txt, and Voicebox (the app, or tools/vo/setup.sh).
+pip install chatterbox-tts edge-tts   (Python 3.11), then: python tools/voice.py -> audio/vo.mp3
+Needs ../tools/vo/sample.mp3, the user's own recording (not in git).
+edge-tts calls Microsoft Edge's read-aloud service, which grants no commercial licence:
+for a published ad, make the source lines with Azure Speech (same voice name).
 """
+import asyncio
+import os
+import ssl
 import subprocess
-import sys
 from pathlib import Path
 
+import edge_tts
+import edge_tts.communicate
+import torch
+import torchaudio
+from chatterbox.vc import ChatterboxVC
+
 ROOT = Path(__file__).resolve().parent.parent
-LINES = [  # written the way the sample recording talks; brand names respelled for the Malay voice
-    'Ok, sekejap. Korang tiap minggu angkut baju pergi dobi, lepas tu kena tunggu lagi?',
-    'Belum kira minyak kereta, duit dobi, dengan masa menunggu tu.',
-    'Benda ni betul-betul ubah cara korang basuh baju. Kenalkan, El Ji Wosh Tawer.',
-    'Basuh sampai dua puluh lima kilo, kering sampai dua puluh kilo. Dua dalam satu, panel kawalan dia kat tengah.',
-    'Lepas ni tak payah dah beratur kat dobi. Masa tu boleh lepak dengan family.',
-    'Datang El Ji Subscribe Kip Mall Bangi, atau WhatsApp sekarang. Percayalah, korang tak nak terlepas.',
+VOICE = 'ms-MY-OsmanNeural'
+LINES = [  # (text, speaking rate that transcribed cleanest)
+    ('Ok, sekejap! Korang tiap minggu angkut baju pergi dobi, lepas tu kena tunggu lagi?', '-6%'),
+    ('Belum kira duit minyak lagi, duit dobi, dengan masa menunggu tu!', '-6%'),
+    ('Benda ni betul-betul ubah cara korang basuh baju. Kenalkan, LG Wash Tower!', '-6%'),
+    ('Basuh sampai dua puluh lima kilo, kering sampai dua puluh kilo! Dua dalam satu, panel kawalan dia kat tengah.',
+     '+5%'),
+    ('Lepas ni tak payah dah beratur kat dobi. Masa tu, boleh lepak dengan family.', '-6%'),
+    ('Datang ke LG Subscribe Kip Mall di Bangi, atau WhatsApp sekarang! Percayalah, korang tak nak terlepas.', '+0%'),
 ]
 
-SEEDS = [7, 41, 23, 23, 41, 7]  # takes closest to the sample voice with the words intact
+if os.environ.get('SSL_CERT_FILE'):  # behind a proxy with its own CA; verification stays on
+    edge_tts.communicate.SSL_CTX = ssl.create_default_context(cafile=os.environ['SSL_CERT_FILE'])
 
 
 def main():
+    sample = ROOT.parent / 'tools/vo/sample.mp3'
     out = ROOT / 'audio'
     out.mkdir(exist_ok=True)
-    inputs = []
-    for i, (line, seed) in enumerate(zip(LINES, SEEDS)):
-        part = out / f'line{i + 1}.mp3'
-        subprocess.run([sys.executable, str(ROOT.parent / 'tools/vo/vo.py'), line, '-o', str(part),
-                        '--seed', str(seed)], check=True)
-        inputs += ['-i', str(part)]
-    pads = ''.join(f'[{i}:a]apad=pad_dur={2 if i < len(LINES) - 1 else 0}[p{i}];' for i in range(len(LINES)))
-    joined = ''.join(f'[p{i}]' for i in range(len(LINES)))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex',
-                    f'{pads}{joined}concat=n={len(LINES)}:v=0:a=1', str(out / 'vo.mp3')], check=True)
+    vc = ChatterboxVC.from_pretrained(device='cpu')
+    torch.manual_seed(7)
+    parts = []
+    for i, (text, rate) in enumerate(LINES, 1):
+        src = out / f'src{i}.mp3'
+        asyncio.run(edge_tts.Communicate(text, VOICE, rate=rate).save(str(src)))
+        parts += [vc.generate(str(src), target_voice_path=str(sample)), torch.zeros(1, 2 * vc.sr)]
+    torchaudio.save(str(out / 'vo.wav'), torch.cat(parts[:-1], dim=1), vc.sr)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(out / 'vo.wav'), '-b:a', '192k', str(out / 'vo.mp3')],
+                   check=True)
 
 
 if __name__ == '__main__':

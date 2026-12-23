@@ -65,7 +65,7 @@ Accuracy rules for the edit:
 
 ## 4. Voiceover
 
-Casual Malaysian marketer style, in the user's sample voice. The lines and takes are in `tools/voice.py`; captions are in `tools/draft.py`.
+Casual Malaysian marketer style, in the user's sample voice (a Malaysian neural voice for delivery, converted to that timbre). The lines are in `tools/voice.py`; captions are in `tools/draft.py`.
 
 ## 5. Look, sound, type
 
