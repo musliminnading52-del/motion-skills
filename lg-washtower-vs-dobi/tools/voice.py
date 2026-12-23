@@ -8,16 +8,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LINES = [  # casual marketer style; brand names respelled so the Malay voice says them properly
-    'Korang tak penat ke, tiap minggu angkut baju pergi dobi? Dah sampai, kena tunggu pulak!',
-    'Belum campur minyak kereta, duit dobi, masa menunggu. Penat weh!',
-    'Apa kata kita bawak dobi tu balik ke rumah? Kenalkan, El Ji Wosh Tawer!',
-    'Basuh boleh sampai dua puluh lima kilo, kering sampai dua puluh kilo. Dua dalam satu, panel kawalan dia kat tengah. Memang senang!',
-    'Lepas ni tak payah dah beratur kat dobi. Boleh lepak santai dengan family.',
-    'Jom, stop beratur kat dobi! Singgah El Ji Subscribe Kip Mall Bangi, atau WhatsApp kami sekarang!',
+LINES = [  # written the way the sample recording talks; brand names respelled for the Malay voice
+    'Ok, sekejap. Korang tiap minggu angkut baju pergi dobi, lepas tu kena tunggu lagi?',
+    'Belum kira minyak kereta, duit dobi, dengan masa menunggu tu.',
+    'Benda ni betul-betul ubah cara korang basuh baju. Kenalkan, El Ji Wosh Tawer.',
+    'Basuh sampai dua puluh lima kilo, kering sampai dua puluh kilo. Dua dalam satu, panel kawalan dia kat tengah.',
+    'Lepas ni tak payah dah beratur kat dobi. Masa tu boleh lepak dengan family.',
+    'Datang El Ji Subscribe Kip Mall Bangi, atau WhatsApp sekarang. Percayalah, korang tak nak terlepas.',
 ]
 
-SEEDS = [9, 2, 7, 23, 9, 9]  # takes that transcribed cleanest
+SEEDS = [7, 41, 23, 23, 41, 7]  # takes closest to the sample voice with the words intact
 
 
 def main():
