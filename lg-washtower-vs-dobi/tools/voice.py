@@ -8,16 +8,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LINES = [  # brand names respelled so the Malay voice says them properly
-    'Setiap minggu kena angkut baju, pergi dobi, lepas tu kena tunggu lagi?',
-    'Belum kira masa perjalanan, kos dobi dan masa menunggu.',
-    'Sekarang, bawa pengalaman dobi ke rumah. Ini El Ji Wosh Tawer.',
-    'Basuh sampai dua puluh lima kilo. Kering sampai dua puluh kilo. Dua dalam satu menara, panel kawalan di tengah.',
-    'Tak perlu lagi beratur di dobi. Masa yang ada boleh diluangkan bersama keluarga.',
-    'Berhenti beratur di dobi! Datang ke El Ji Subscribe, Kip Mall Bangi, atau WhatsApp sekarang.',
+LINES = [  # casual marketer style; brand names respelled so the Malay voice says them properly
+    'Korang tak penat ke, tiap minggu angkut baju pergi dobi? Dah sampai, kena tunggu pulak!',
+    'Belum campur minyak kereta, duit dobi, masa menunggu. Penat weh!',
+    'Apa kata kita bawak dobi tu balik ke rumah? Kenalkan, El Ji Wosh Tawer!',
+    'Basuh boleh sampai dua puluh lima kilo, kering sampai dua puluh kilo. Dua dalam satu, panel kawalan dia kat tengah. Memang senang!',
+    'Lepas ni tak payah dah beratur kat dobi. Boleh lepak santai dengan family.',
+    'Jom, stop beratur kat dobi! Singgah El Ji Subscribe Kip Mall Bangi, atau WhatsApp kami sekarang!',
 ]
 
-SEEDS = [None, None, 2, None, 2, None]  # takes that transcribed cleanest; None = any
+SEEDS = [9, 2, 7, 23, 9, 9]  # takes that transcribed cleanest
 
 
 def main():
@@ -27,7 +27,7 @@ def main():
     for i, (line, seed) in enumerate(zip(LINES, SEEDS)):
         part = out / f'line{i + 1}.mp3'
         subprocess.run([sys.executable, str(ROOT.parent / 'tools/vo/vo.py'), line, '-o', str(part),
-                        *(['--seed', str(seed)] if seed else [])], check=True)
+                        '--seed', str(seed)], check=True)
         inputs += ['-i', str(part)]
     pads = ''.join(f'[{i}:a]apad=pad_dur={2 if i < len(LINES) - 1 else 0}[p{i}];' for i in range(len(LINES)))
     joined = ''.join(f'[p{i}]' for i in range(len(LINES)))

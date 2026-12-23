@@ -21,12 +21,12 @@ YELLOW = '#ffd400'
 SPANS = [tuple(map(float, t.split('-'))) for t in TIMES]
 VO_AT = [0.5, 8.5, 18.0, 25.5, 38.5, 50.5]
 CAPTIONS = [  # per VO line, split into caption-sized chunks
-    ['Setiap minggu kena angkut baju,', 'pergi dobi,', 'lepas tu kena tunggu lagi?'],
-    ['Belum kira masa perjalanan,', 'kos dobi dan masa menunggu.'],
-    ['Sekarang, bawa pengalaman', 'dobi ke rumah.', 'Ini LG WashTower.'],
-    ['Basuh sampai 25KG.', 'Kering sampai 20KG.', 'Dua dalam satu menara,', 'panel kawalan di tengah.'],
-    ['Tak perlu lagi beratur di dobi.', 'Masa yang ada boleh', 'diluangkan bersama keluarga.'],
-    ['Berhenti beratur di dobi!', 'Datang ke LG Subscribe', 'KIPMall Bangi,', 'atau WhatsApp sekarang.'],
+    ['Korang tak penat ke,', 'tiap minggu angkut baju pergi dobi?', 'Dah sampai, kena tunggu pulak!'],
+    ['Belum campur minyak kereta,', 'duit dobi, masa menunggu.', 'Penat weh!'],
+    ['Apa kata kita bawak', 'dobi tu balik ke rumah?', 'Kenalkan, LG WashTower!'],
+    ['Basuh boleh sampai 25KG,', 'kering sampai 20KG.', 'Dua dalam satu,', 'panel kawalan dia kat tengah.', 'Memang senang!'],
+    ['Lepas ni tak payah dah', 'beratur kat dobi.', 'Boleh lepak santai dengan family.'],
+    ['Jom, stop beratur kat dobi!', 'Singgah LG Subscribe', 'KIPMall Bangi,', 'atau WhatsApp kami sekarang!'],
 ]
 PEOPLE = (1, 2, 3, 4, 5, 6, 13, 14, 15)
 
