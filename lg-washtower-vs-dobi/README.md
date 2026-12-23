@@ -65,7 +65,7 @@ Accuracy rules for the edit:
 
 ## 4. Voiceover
 
-Casual Malaysian marketer style, in the Malaysian neural voice `ms-MY-OsmanNeural` (the user chose it over the clone of their own voice). The lines are in `tools/voice.py`; captions are in `tools/draft.py`.
+ElevenLabs, voice "Ashraf" (`NHFTLozDZneDWyQjRGAO`), `eleven_multilingual_v2`, one take with `<break time="2.0s" />` between the six lines, saved as `audio/vo.mp3` (not committed). The script is the text of `CAPTIONS` in `tools/draft.py`.
 
 ## 5. Look, sound, type
 
