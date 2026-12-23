@@ -65,7 +65,7 @@ Accuracy rules for the edit:
 
 ## 4. Voiceover
 
-ElevenLabs, voice "Ashraf" (`NHFTLozDZneDWyQjRGAO`), `eleven_multilingual_v2`, one take with `<break time="2.0s" />` between the six lines, saved as `audio/vo.mp3` (not committed). The script is the text of `CAPTIONS` in `tools/draft.py`.
+ElevenLabs, voice "Ashraf" (`NHFTLozDZneDWyQjRGAO`), `eleven_v3` with `[excited]` tags, one take, cut into the six lines by its word timings and joined with 2 s gaps as `audio/vo.mp3` (not committed). The script is the text of `CAPTIONS` in `tools/draft.py`.
 
 ## 5. Look, sound, type
 
