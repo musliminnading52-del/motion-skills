@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>LG WashTower vs dobi</title>
+<style>
+  @font-face { font-family: 'Cap'; src: url('../../lg-washtower/fonts/display.otf'); }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; font-family: 'Cap', sans-serif; color: #fff; text-align: center; }
+  canvas { display: block; }
+  .o, #cap, #flash { position: absolute; left: 0; right: 0; }
+  .o { opacity: 0; }
+  /* text stays within x 60-960, y 220-1500: clear of the TikTok / Reels buttons */
+  .t { text-shadow: 0 4px 18px rgba(0,0,0,.55); -webkit-text-stroke: 10px #16161a; paint-order: stroke fill; line-height: 1.08; }
+  .y { color: #ffd400; }
+  #cap { top: 1390px; padding: 0 130px 0 100px; font-size: 62px; line-height: 1.1; text-shadow: 0 3px 14px rgba(0,0,0,.6); -webkit-text-stroke: 9px #16161a; paint-order: stroke fill; }
+  #hook { top: 225px; left: 70px; right: 130px; padding: 34px 0 38px; border-radius: 34px; background: rgba(22,22,26,.82); }
+  #hook p { margin: 0; font-size: 62px; }
+  #hook p.y { font-size: 70px; margin-top: 14px; }
+  #c1, #c2, #c3 { font-size: 90px; }
+  #c1 { top: 260px; } #c2 { top: 390px; } #c3 { top: 520px; }
+  #name { top: 250px; font-size: 78px; }
+  #wash, #dry { top: 250px; font-size: 140px; }
+  #tower { top: 250px; font-size: 80px; }
+  #hero { top: 215px; }
+  #hero p { margin: 0; }
+  #hero .h { font-size: 112px; }
+  #hero .s { font-size: 46px; margin-top: 22px; }
+  #hero .m { font-size: 46px; margin-top: 26px; }
+  #end { top: 1010px; bottom: 0; height: 910px; background: #a50034; }
+  #end p { margin: 0; }
+  #end .j { font-size: 78px; line-height: 1.14; margin: 62px 90px 0; }
+  #end .w { display: inline-block; margin-top: 38px; background: #128c4a; border-radius: 80px; padding: 30px 64px 24px; font-size: 56px; }
+  #end .a { font-size: 34px; margin-top: 34px; }
+  #end .f { font-size: 24px; margin-top: 18px; opacity: .85; }
+  #flash { top: 0; bottom: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="hook" class="o t"><p>MASIH NAK BERATUR<br>DI DOBI,</p><p class="y">SEDANGKAN BOLEH<br>BASUH DI RUMAH?</p></div>
+  <div id="c1" class="o t y">PERJALANAN</div>
+  <div id="c2" class="o t y">KOS DOBI</div>
+  <div id="c3" class="o t y">MENUNGGU</div>
+  <div id="name" class="o t">LG WASHTOWER<br><span class="y">25KG / 20KG</span></div>
+  <div id="wash" class="o t y">BASUH 25KG</div>
+  <div id="dry" class="o t y">KERING 20KG</div>
+  <div id="tower" class="o t">SATU MENARA,<br><span class="y">KAWALAN DI TENGAH</span></div>
+  <div id="hero" class="o t"><p class="h y">STOP BERATUR<br>DI DOBI!</p><p class="s">BAWA PENGALAMAN DOBI<br>KE RUMAH ANDA.</p><p class="m">LG WASHTOWER 25KG / 20KG</p></div>
+  <div id="end" class="o">
+    <p class="j">JOM DATANG KE<br>LG SUBSCRIBE<br>KIPMALL BANGI</p>
+    <p><span class="w">WHATSAPP SEKARANG!</span></p>
+    <p class="a">Seksyen 6, Bandar Baru Bangi</p>
+    <p class="f">Animasi ilustrasi. Produk: WT2520NHEGR, imej LG.</p>
+  </div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
