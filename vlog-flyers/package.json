@@ -5,7 +5,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Vlog out/raw.mp4 --codec=h264 --crf=17 --audio-bitrate=256k",
     "master": "ffmpeg -y -i out/raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=9 -ar 48000 -c:a aac -b:a 256k -movflags +faststart out/vlog-flyers-tiktok.mp4",
-    "check": "tsc"
+    "check": "tsc",
+    "render:asal": "remotion render src/index.ts Asal out/raw-asal.mp4 --codec=h264 --crf=17 --audio-bitrate=256k && ffmpeg -y -i out/raw-asal.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=9 -ar 48000 -c:a aac -b:a 256k -movflags +faststart out/vlog-flyers-asal.mp4"
   },
   "dependencies": {
     "@fontsource/montserrat": "5.2.5",

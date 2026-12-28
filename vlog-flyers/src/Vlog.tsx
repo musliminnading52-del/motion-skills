@@ -27,6 +27,11 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const pop = (frame: number) =>
   interpolate(frame, [0, 8], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.8, 0.64, 1) });
 
+/** Original framing: no crop, zoom or effects, only the cut list. */
+const PlainClip = ({ i }: { i: number }) => (
+  <Video src={staticFile("asal.mp4")} trimBefore={f(CUT[i].start)} playbackRate={CUT[i].rate} muted style={{ width: "100%", height: "100%" }} />
+);
+
 const Clip = ({ i }: { i: number }) => {
   const frame = useCurrentFrame();
   const s = CUT[i];
@@ -69,12 +74,12 @@ const LINES = CAPTIONS.map((line) => {
   return { words, from: words[0].from, to: out(Number(end)) };
 });
 
-const Caption = () => {
+const Caption = ({ plain }: { plain?: boolean }) => {
   const frame = useCurrentFrame();
   const line = LINES.find((l) => frame >= l.from && frame < l.to);
   if (!line) return null;
   return (
-    <div style={{ position: "absolute", top: 1330, left: 90, right: 130, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 32px", scale: String(0.85 + 0.15 * pop(frame - line.from)) }}>
+    <div style={{ position: "absolute", ...(plain ? { bottom: 22, left: 250, right: 250 } : { top: 1330, left: 90, right: 130 }), display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 32px", scale: String(0.85 + 0.15 * pop(frame - line.from)) }}>
       {line.words.map((w, i) => {
         const next = line.words[i + 1]?.from ?? line.to;
         const active = frame >= w.from && frame < next;
@@ -83,10 +88,10 @@ const Caption = () => {
             key={i}
             style={{
               fontFamily: FONT,
-              fontSize: line.words.some((x) => x.text.length > 18) ? 56 : 74,
+              fontSize: plain ? 54 : line.words.some((x) => x.text.length > 18) ? 56 : 74,
               lineHeight: 1.18,
               color: active ? "#FFE23D" : HOT.test(w.text) ? "#7CF6C8" : "#fff",
-              WebkitTextStroke: "14px #111",
+              WebkitTextStroke: plain ? "10px #111" : "14px #111",
               paintOrder: "stroke fill",
               textShadow: "0 8px 22px rgba(0,0,0,.45)",
               scale: String(active ? 1.1 : 1),
@@ -149,13 +154,13 @@ const Sfx = ({ at, name, volume }: { at: number; name: string; volume: number })
   </Sequence>
 );
 
-export const Vlog = () => {
+export const Vlog = ({ plain = false }: { plain?: boolean }) => {
   const broll = CUT.find((c) => c.rate !== 1)!;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {CUT.map((s, i) => (
         <Sequence key={s.start} from={s.from} durationInFrames={s.len} premountFor={FPS} name={`clip ${s.start}s`}>
-          <Clip i={i} />
+          {plain ? <PlainClip i={i} /> : <Clip i={i} />}
           {s.rate === 1 ? (
             // 2-frame edges stop clicks at the jump cuts
             <Audio src={staticFile("voice.wav")} trimBefore={f(s.start)} volume={(fr) => interpolate(fr, [0, 2, s.len - 2, s.len], [0, 1, 1, 0], clamp)} />
@@ -173,9 +178,9 @@ export const Vlog = () => {
         }
       />
       {SHOTS.map((t) => <Sfx key={t} at={Math.max(0, out(t) - 6)} name="whoosh" volume={0.45} />)}
-      <Sfx at={0} name="pop" volume={0.6} />
+      {plain ? null : <Sfx at={0} name="pop" volume={0.6} />}
 
-      {STICKERS.map((s) => {
+      {(plain ? [] : STICKERS).map((s) => {
         const from = out(s.at);
         const len = Math.max(f(0.7), out(s.at + s.for) - from);
         return (
@@ -185,9 +190,13 @@ export const Vlog = () => {
           </Sequence>
         );
       })}
-      <Sequence from={out(41.4)} durationInFrames={f(1.8)} name="money rain"><Rain /></Sequence>
-      <Sequence durationInFrames={f(4)} name="hook"><Hook /></Sequence>
-      <Caption />
+      {plain ? null : (
+        <>
+          <Sequence from={out(41.4)} durationInFrames={f(1.8)} name="money rain"><Rain /></Sequence>
+          <Sequence durationInFrames={f(4)} name="hook"><Hook /></Sequence>
+        </>
+      )}
+      <Caption plain={plain} />
     </AbsoluteFill>
   );
 };

@@ -1,6 +1,7 @@
 """Raw 848x464 selfie clip -> caption-free, face-tracked, upscaled 1080x1920.
 needs: pip install numpy opencv-python-headless onnx onnxruntime
-usage: python3 prep.py in.mp4 sr.onnx yunet.onnx public/clean.mp4 lama.onnx [--test t1,t2,.. | --range first_frame end_frame]"""
+usage: python3 prep.py in.mp4 sr.onnx yunet.onnx public/clean.mp4 lama.onnx [--test t1,t2,.. | --range first_frame end_frame] [--full]
+--full keeps the original 848x464 framing: old captions removed, denoise + sharpen, 2x size."""
 import os, sys, subprocess, numpy as np, cv2, onnx, onnxruntime as ort
 
 src, sr_path, fd_path, out, lama_path = sys.argv[1:6]
@@ -8,6 +9,7 @@ test = [int(float(t) * 30) for t in sys.argv[7].split(",")] if "--test" in sys.a
 CUTS = [2.533, 15.233, 25.7, 42.533, 52.2, 62.233, 67.733]  # shot changes in the source
 BROLL = (62.233, 67.733)                      # flyers going into mailboxes, no face
 CW = 261                                      # 464 * 9/16
+full = "--full" in sys.argv
 
 # the source is variable frame rate (20 fps avg): resample to CFR 30 so frame i == i/30 s
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", "fps=30", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
@@ -58,8 +60,8 @@ sr = ort.InferenceSession(m.SerializeToString(), so)
 lama = ort.InferenceSession(lama_path, so)
 
 def inpaint(f, m, x):
-    """LaMa on a 512x512 window around the crop (frame padded to 512 tall)."""
-    wx = int(np.clip(x + CW // 2 - 256, 0, 848 - 512))
+    """LaMa on a 512x512 window centred on column x (frame padded to 512 tall)."""
+    wx = int(np.clip(x - 256, 0, 848 - 512))
     win = cv2.copyMakeBorder(f[:, wx:wx + 512], 0, 48, 0, 0, cv2.BORDER_REFLECT)
     mw = np.pad(m[:, wx:wx + 512], ((0, 48), (0, 0)))
     y = lama.run(None, {"image": win[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255,
@@ -71,6 +73,19 @@ def inpaint(f, m, x):
 
 last = [None, None]
 
+def render_full(i):
+    f = F[i]; m = text_mask(i)
+    key = np.dstack([f, m])
+    if last[0] is None or not np.array_equal(key, last[0]):
+        if m.any():
+            cols = np.flatnonzero(m.any(0))
+            a, b = cols[0], cols[-1]
+            for x in [(a + b) // 2] if b - a < 480 else [a + 240, b - 240]:   # wide lines need two windows
+                part = m.copy(); part[:, :max(0, x - 256)] = 0; part[:, x + 256:] = 0
+                f = inpaint(f, part, x)
+        last[:] = key, f
+    return last[1]
+
 def render(i):
     f = F[i]; m = text_mask(i)
     x = int(np.clip(cx[i] - CW / 2, 0, 848 - CW))
@@ -78,7 +93,7 @@ def render(i):
     if last[0] is not None and np.array_equal(key, last[0]):   # duplicated frame: reuse
         return last[1]
     if m[:, x:x + CW].any():
-        f = inpaint(f, m, x)
+        f = inpaint(f, m, x + CW // 2)
     crop = f[:, x:x + CW]
     y = sr.run(None, {"image": crop[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255})[0][0]
     y = (y.transpose(1, 2, 0).clip(0, 1)[:, :, ::-1] * 255).astype(np.float32)
@@ -89,11 +104,13 @@ def render(i):
     last[:] = key, y.clip(0, 255).astype(np.uint8)
     return last[1]
 
+if full:
+    render = render_full
 if test:
-    cv2.imwrite(out, np.hstack([cv2.resize(render(i), (360, 640)) for i in test]))
+    cv2.imwrite(out, np.vstack([render(i) for i in test]) if full else np.hstack([cv2.resize(render(i), (360, 640)) for i in test]))
     sys.exit()
-p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", "30",
-                      "-i", "-", "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-g", "15", "-pix_fmt", "yuv420p", out],
+p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "848x464" if full else "1080x1920", "-r", "30",
+                      "-i", "-", *(["-vf", "hqdn3d=1.5:1.5:4:4,scale=1696:928:flags=lanczos,unsharp=5:5:0.8"] if full else []), "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-g", "15", "-pix_fmt", "yuv420p", out],
                      stdin=subprocess.PIPE)
 a, b = map(int, sys.argv[7:9]) if "--range" in sys.argv else (0, N)
 for i in range(a, min(b, N)):
@@ -102,7 +119,7 @@ for i in range(a, min(b, N)):
         print(i, "/", b, flush=True)
 p.stdin.close()
 assert p.wait() == 0
-if a == 0:  # b-roll keeps the full width: the flyers go in at the frame edge, outside a 9:16 crop
+if a == 0 and not full:  # b-roll keeps the full width: the flyers go in at the frame edge, outside a 9:16 crop
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf",
                     f"fps=30,trim=start={BROLL[0]}:end={BROLL[1]},setpts=PTS-STARTPTS,scale=1080:-2:flags=lanczos,unsharp=5:5:0.6",
                     "-an", "-c:v", "libx264", "-crf", "15", "-g", "15", "-pix_fmt", "yuv420p",
