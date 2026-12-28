@@ -102,3 +102,8 @@ for i in range(a, min(b, N)):
         print(i, "/", b, flush=True)
 p.stdin.close()
 assert p.wait() == 0
+if a == 0:  # b-roll keeps the full width: the flyers go in at the frame edge, outside a 9:16 crop
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf",
+                    f"fps=30,trim=start={BROLL[0]}:end={BROLL[1]},setpts=PTS-STARTPTS,scale=1080:-2:flags=lanczos,unsharp=5:5:0.6",
+                    "-an", "-c:v", "libx264", "-crf", "15", "-g", "15", "-pix_fmt", "yuv420p",
+                    os.path.join(os.path.dirname(out), "broll.mp4")], check=True)

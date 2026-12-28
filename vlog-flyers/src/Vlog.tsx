@@ -39,13 +39,22 @@ const Clip = ({ i }: { i: number }) => {
   const drift = interpolate(frame, [0, s.len], [0, 0.03], clamp);
   return (
     <AbsoluteFill style={{ scale: String(base + drift + punch), transformOrigin: "50% 36%" }}>
-      <Video
-        src={staticFile("clean.mp4")}
-        trimBefore={f(s.start)}
-        playbackRate={s.rate}
-        muted
-        style={{ width: "100%", height: "100%", filter: "saturate(1.08) contrast(1.04)" }}
-      />
+      {s.rate === 1 ? (
+        <Video
+          src={staticFile("clean.mp4")}
+          trimBefore={f(s.start)}
+          muted
+          style={{ width: "100%", height: "100%", filter: "saturate(1.08) contrast(1.04)" }}
+        />
+      ) : (
+        <>
+          {/* b-roll: whole frame over a blurred copy, so the flyers are in shot */}
+          <Video src={staticFile("broll.mp4")} playbackRate={s.rate} muted objectFit="cover" style={{ width: "100%", height: "100%", filter: "blur(36px) brightness(.55)", scale: "1.1" }} />
+          <AbsoluteFill style={{ justifyContent: "center" }}>
+            <Video src={staticFile("broll.mp4")} playbackRate={s.rate} muted style={{ width: "100%", height: 591, filter: "saturate(1.08) contrast(1.04)" }} />
+          </AbsoluteFill>
+        </>
+      )}
       {isShot ? <AbsoluteFill style={{ background: "#fff", opacity: interpolate(frame, [0, 5], [0.45, 0], clamp) }} /> : null}
     </AbsoluteFill>
   );
