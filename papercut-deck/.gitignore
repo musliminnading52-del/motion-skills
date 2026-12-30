@@ -1,0 +1,9 @@
+# repo awam: gambar, suara, skrip dan kandungan sebenar kekal lokal
+*
+!.gitignore
+!README.md
+!style.css
+!app.js
+!*.py
+!clip.js
+slides.py
