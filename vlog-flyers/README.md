@@ -13,4 +13,6 @@ stickers, SFX and music.
 3. Put `public/music.wav` and `public/sfx/{whoosh,pop,cash,ding}.mp3` (HeyGen audio catalog).
 4. `npm install && npm run render && npm run master`
 
+Original framing instead (captions and clean-up only): run step 1 with `public/asal.mp4` and `--full`, then `npm run render:asal`.
+
 Cut list, captions and stickers are in `src/data.ts`.
