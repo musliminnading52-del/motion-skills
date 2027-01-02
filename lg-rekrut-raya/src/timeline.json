@@ -1,0 +1,38 @@
+{
+  "fps": 30,
+  "tempo": 1.25,
+  "scenes": [
+    { "id": "hook", "dur": 3.3, "paper": "#d4001a", "vo": [["hook", 0.05]],
+      "fx": [["rip", 0], ["pop", 0.35], ["riser", 0.6], ["impact", "hook", 1.44], ["cash", "hook", 1.44], ["pop", "hook", 2.48]] },
+    { "id": "masalah", "dur": 4.75, "paper": "#ffc928", "vo": [["baru", 0.95]],
+      "fx": [["pop", 0.12], ["pop", 0.45], ["pop", 0.78], ["swipe", "baru", 2.5], ["impact", "baru", 3.44], ["pop", "baru", 4.12]] },
+    { "id": "peluang", "dur": 6.15, "paper": "#ffc928", "vo": [["jom", 0.08], ["best", 2.4]],
+      "fx": [["swipe", 0.05], ["pop", "jom", 0.64], ["impact", "jom", 1.52], ["swipe", "best", 0.1], ["pop", "best", 0.64], ["shutter", "best", 1.36], ["rip", "best", 3.04], ["shutter", "best", 3.28], ["impact", "best", 3.72]] },
+    { "id": "korea", "dur": 5.95, "paper": "#1c7fc4", "vo": [["korea", 0.08]],
+      "fx": [["shutter", 0.1], ["impact", "korea", 1.6], ["shutter", "korea", 2.3], ["swipe", "korea", 3.04], ["pop", "korea", 3.68], ["shutter", "korea", 4.64], ["pop", "korea", 4.96], ["shutter", "korea", 5.6], ["pop", "korea", 6.0]] },
+    { "id": "china", "dur": 3.9, "paper": "#d4001a", "vo": [["china", 0.08]],
+      "fx": [["swipe", 0.1], ["swipe", "china", 0.96], ["impact", "china", 2.0], ["shutter", "china", 2.0], ["shutter", 2.55], ["pop", 2.6], ["shutter", 3.15]] },
+    { "id": "keluarga", "dur": 7.0, "paper": "#128c4b", "vo": [["keluarga", 0.08]],
+      "fx": [["shutter", 0.1], ["pop", "keluarga", 1.0], ["shutter", "keluarga", 1.92], ["pop", "keluarga", 2.36], ["shutter", "keluarga", 3.52], ["pop", "keluarga", 3.6], ["shutter", "keluarga", 4.4], ["pop", "keluarga", 4.48], ["shutter", "keluarga", 5.12], ["pop", "keluarga", 5.2], ["rip", "keluarga", 6.5], ["impact", "keluarga", 7.12]] },
+    { "id": "senang", "dur": 6.15, "paper": "#fff3dc", "vo": [["senang", 0.08]],
+      "fx": [["swipe", 0.1], ["pop", "senang", 0.8], ["coin", "senang", 2.4], ["coin", "senang", 3.72], ["coin", "senang", 4.36], ["coin", "senang", 6.16]] },
+    { "id": "income", "dur": 7.9, "paper": "#ffc928", "vo": [["income", 0.08]],
+      "fx": [["impact", "income", 0.16], ["swipe", "income", 1.2], ["pop", "income", 2.64], ["riser", "income", 3.4], ["pop", "income", 4.4], ["coin", "income", 4.4], ["pop", "income", 5.12], ["coin", "income", 5.12], ["impact", "income", 5.6], ["cash", "income", 5.6], ["pop", "income", 7.0]] },
+    { "id": "ajak", "dur": 6.3, "paper": "#d4001a", "vo": [["cta", 0.08]],
+      "fx": [["swipe", 0.1], ["impact", "cta", 1.83], ["swipe", "cta", 2.95], ["pop", "cta", 3.04], ["pop", "cta", 3.64], ["swipe", "cta", 4.5], ["pop", "cta", 4.6], ["impact", "cta", 6.48]] }
+  ],
+  "takes": {
+    "hook": [[["Pernah", 0.12], ["terfikir", 0.32], ["nak", 0.96], ["cari", 1.2]], [["*PENDAPATAN", 1.44], ["*TAMBAHAN", 1.92]], [["sebelum", 2.48], ["*RAYA?", 2.8]]],
+    "baru": [[["Apa", 0.133], ["kata", 0.373], ["tahun", 0.88], ["*2027", 1.2], ["ni,", 2.16]], [["kita", 2.707], ["mula", 3.04]], [["*SESUATU", 3.44], ["*YANG", 3.84], ["*BARU!", 4.12]]],
+    "jom": [[["Jom", 0.16], ["sertai", 0.64], ["team", 1.2]], [["*LG", 1.52], ["*SUBSCRIBE!", 1.92]]],
+    "best": [[["Yang", 0.08], ["paling", 0.32], ["*BEST?", 0.64]], [["Ini", 1.36], ["bukan", 1.6], ["sekadar", 1.92], ["bisnes.", 2.28]], [["Kita", 3.04], ["*TRAVEL", 3.28], ["*SAMA-SAMA!", 3.72]]],
+    "korea": [[["World", 0.16], ["Tour", 0.4], ["pertama,", 0.64]], [["*SEOUL,", 1.6], ["*KOREA!", 2.16]], [["Naik", 3.04], ["bot", 3.36], ["kat", 3.52], ["*NAMI", 3.68], ["*ISLAND,", 3.92]], [["pakai", 4.64], ["*HANBOK,", 4.96]], [["makan", 5.6], ["*SEDAP-SEDAP!", 6.0]]],
+    "china": [[["Lepas", 0.08], ["tu,", 0.52], ["terbang", 0.96], ["pulak", 1.48], ["ke", 1.84]], [["*KUNMING,", 2.0], ["*CHINA!", 2.72]]],
+    "keluarga": [[["Kat", 0.08], ["Malaysia", 0.32], ["pun", 0.8], ["*MERIAH!", 1.0]], [["Gathering", 1.92], ["*CAMERON", 2.36], ["*HIGHLANDS,", 2.72]], [["*BBQ,", 3.52], ["*FUTSAL,", 4.4], ["*BADMINTON.", 5.12]], [["Memang", 6.576], ["macam", 6.88]], [["*SATU", 7.12], ["*KELUARGA!", 7.44]]],
+    "senang": [[["Nak", 0.08], ["mula", 0.28], ["pun", 0.64], ["*SENANG!", 0.8]], [["Tak", 1.68], ["perlu", 1.84], ["simpan", 2.08], ["*STOK,", 2.4]], [["tak", 3.013], ["payah", 3.2], ["buka", 3.44], ["*KEDAI,", 3.72]], [["*PART", 4.36], ["*TIME", 4.56], ["pun", 4.88], ["boleh,", 5.08]], [["dan", 5.6], ["ada", 5.84], ["*SUPPORT", 6.16], ["*TEAM", 6.48]], [["yang", 6.72], ["bantu!", 6.96]]],
+    "income": [[["*BAYANGKAN!", 0.16]], [["Usaha", 1.2], ["anda", 1.6], ["boleh", 2.0]], [["membuka", 2.213], ["*PELUANG", 2.64]], [["*MENJANA", 2.96], ["*PENDAPATAN", 3.36]], [["sekitar", 3.92], ["*RM3,000", 4.4]], [["hingga", 5.12], ["*RM10,000,", 5.6]], [["bergantung", 7.072], ["kepada", 7.44]], [["*PRESTASI", 7.76], ["*JUALAN", 8.16]], [["dan", 8.64], ["*KOMISEN!", 8.8]]],
+    "cta": [[["Nak", 0.08], ["tahu", 0.24], ["macam", 0.64], ["mana", 0.88]], [["nak", 1.08], ["*MULA?", 1.2]], [["Tunggu", 1.827], ["apa", 2.16], ["*LAGI!", 2.32]], [["*WHATSAPP", 3.04], ["kami", 3.44]], [["*SEKARANG,", 3.64]], [["atau", 4.24], ["*WALK", 4.6], ["*IN", 4.8], ["terus", 4.96], ["ke", 5.28]], [["*LG", 5.6], ["*SUBSCRIBE", 6.08]], [["*KIPMALL", 6.48], ["*BANGI.", 7.12]]],
+    "jana": [[["*JOM", 0.08], ["*JANA,", 0.36], ["CARI", 0.96], ["*DUIT", 1.36], ["*RAYA", 1.52]], [["BERSAMA", 1.84], ["KAMI!", 2.12]], [["JUMPA", 2.96], ["ANDA", 3.28], ["DALAM", 3.68]], [["*TEAM", 4.0], ["*LG", 4.4], ["*SUBSCRIBE!", 4.8]]]
+  },
+  "ends": { "hook": 3.28, "baru": 4.64, "jom": 2.72, "best": 4.56, "korea": 7.12, "china": 3.4, "keluarga": 8.48, "senang": 7.44, "income": 9.44, "cta": 7.6, "jana": 5.68 }
+}
