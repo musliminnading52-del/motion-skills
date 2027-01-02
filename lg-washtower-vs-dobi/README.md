@@ -1,6 +1,6 @@
 # LG WashTower 25kg/20kg vs Dobi: pre-production plan
 
-60 s, 1080 × 1920, 30 fps, Bahasa Melayu Malaysia. Status: **model chosen (WT2520NHEGR); 60 s cut built with illustrated people, no voiceover yet.** Facts checked 22 Dec 2026.
+60 s, 1080 × 1920, 30 fps, Bahasa Melayu Malaysia. Status: **model chosen (WT2520NHEGR); 60 s cut built with illustrated people and voiceover.** Facts checked 22 Dec 2026.
 
 Layout boards: `sh refs/fetch.sh && python3 tools/boards.py` writes `out/storyboard-boards.png`.
 Boards show timing and composition, not the final look. LG images are not committed (this repository is public).
@@ -65,16 +65,7 @@ Accuracy rules for the edit:
 
 ## 4. Voiceover
 
-| Time (s) | Line |
-|---|---|
-| 0.5–7.5 | "Setiap minggu kena angkut baju, pergi dobi, lepas tu kena tunggu lagi?" |
-| 8.5–15.5 | "Belum kira masa perjalanan, kos dobi dan masa menunggu." |
-| 18–24.5 | "Sekarang, bawa pengalaman dobi ke rumah. Ini LG WashTower." |
-| 25.5–37.5 | "Basuh sampai dua puluh lima kilo. Kering sampai dua puluh kilo. Dua dalam satu menara, panel kawalan di tengah." |
-| 38.5–47 | "Tak perlu lagi beratur di dobi. Masa yang ada boleh diluangkan bersama keluarga." |
-| 50.5–59 | "Stop beratur di dobi! Datang ke LG Subscribe KIPMall Bangi, atau WhatsApp sekarang." |
-
-Delivery: warm, confident, conversational; slightly flat and tired for 0–16 s, lifting from 16 s.
+ElevenLabs, voice "Ashraf" (`NHFTLozDZneDWyQjRGAO`), `eleven_v3` with `[excited]` tags, one take, cut into the six lines by its word timings and joined with 2 s gaps as `audio/vo.mp3` (not committed). The script is the text of `CAPTIONS` in `tools/draft.py`.
 
 ## 5. Look, sound, type
 
