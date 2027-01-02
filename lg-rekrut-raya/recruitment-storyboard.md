@@ -1,4 +1,4 @@
-# Storyboard: 59.3 saat, 1080×1920, 30 fps
+# Storyboard: 59.5 saat, 1080×1920, 30 fps
 
 Presenter ada dalam setiap babak. Kapsyen sentiasa di y 1360–1500, di luar UI TikTok.
 
@@ -12,5 +12,5 @@ Presenter ada dalam setiap babak. Kapsyen sentiasa di y 1360–1500, di luar UI 
 | 6 | 0:24–0:31 | Malaysia | CAMERON HIGHLANDS / BBQ / SPORTS CLUB / SATU KELUARGA! | Gala 2024, Perfect 10 Gathering, futsal, badminton, group drone | Empat potongan pada BBQ, futsal, badminton, keluarga |
 | 7 | 0:31–0:37.2 | Senang mula | NAK MULA PUN SENANG! | Media team Kunming, speedboat | Senarai bertanda pada kertas buku nota |
 | 8 | 0:37.2–0:45 | Income | POTENSI PENDAPATAN RM3,000 – RM10,000* | Bot Dianchi, sakura Nami | Tangga RM3K → RM5K → RM10K, nota syarat kekal di skrin |
-| 9 | 0:45–0:51.3 | Ajakan | ANDA BERSEDIA UNTUK MULAKAN LANGKAH? → TUNGGU APA LAGI? | Muzium Yunnan, bot Dianchi | Kad WhatsApp, pin lokasi, logo |
-| 10 | 0:51.3–0:59.3 | CTA (skill `lg-subscribe-cta`) | JOM JANA CARI DUIT RAYA BERSAMA KAMI! | Peta ke KIPMall Bangi | Presenter dan kapsyen di atas klip skill, "Komen TEAM untuk sertai kami" |
+| 9 | 0:45–0:51.5 | Ajakan | ANDA BERSEDIA UNTUK MULAKAN LANGKAH? → TUNGGU APA LAGI? | Muzium Yunnan, bot Dianchi | Kad WhatsApp, pin lokasi, logo |
+| 10 | 0:51.5–0:59.5 | CTA (skill `lg-subscribe-cta`) | JOM JANA CARI DUIT RAYA BERSAMA KAMI! | Peta ke KIPMall Bangi | Presenter dan kapsyen di atas klip skill, "Komen TEAM untuk sertai kami" |

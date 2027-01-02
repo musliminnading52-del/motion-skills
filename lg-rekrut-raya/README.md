@@ -1,4 +1,4 @@
-# LG Subscribe recruitment 2027: "Jom jana cari duit Raya bersama kami!" (Remotion, 1080×1920, 30 fps, 51.3 s + 8 s CTA)
+# LG Subscribe recruitment 2027: "Jom jana cari duit Raya bersama kami!" (Remotion, 1080×1920, 30 fps, 51.5 s + 8 s CTA)
 
 Footage is Pioneer Group's own trip and team films. No product footage.
 
