@@ -532,6 +532,15 @@ function cta(ctx, t) {
     ctx.fillStyle = C.accent; ctx.fill();
     ctx.restore();
   }
+  // the bio link itself, as it reads on the profile
+  const lk = sp(t, 46.0, SPRING.bouncy);
+  if (lk > 0) {
+    ctx.save(); ctx.globalAlpha = clamp(lk * 1.5); ctx.translate(S.x, 1100 + (1 - lk) * 80);
+    rrect(ctx, 0, 0, S.w, 170, 34); ctx.fillStyle = C.ink; ctx.fill();
+    text(ctx, 'lgsubscribe4u.my', S.w / 2, 92, font(76, 900, DISPLAY), '#fff', 'center', -2);
+    text(ctx, '@lgkipmallbangistore', S.w / 2, 142, font(36, 700, UI), 'rgba(255,255,255,0.75)', 'center');
+    ctx.restore();
+  }
 }
 
 // Scene table + a push transition: the old scene slides out left while the new one slides in.
