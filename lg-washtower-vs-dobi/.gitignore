@@ -1,3 +1,4 @@
 refs/*.jpg
 __pycache__/
 audio/
+node_modules
