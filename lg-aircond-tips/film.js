@@ -5,9 +5,9 @@ const { W, H, E, TAU, clamp, lerp, prog, font, layout, fitSize, text, glyph, rre
 const RED = '#B80F3A', BLUE = '#0B5CC4', NAVY = '#0A2A5E', YEL = '#FFD21F', INK = '#14161C', SKY = '#DDF1FF';
 const D = 'Display', U = 'UI';
 
-// Scene start times (s), from the VO's word timestamps (audio/vo/take.mp3, ElevenLabs Ashraf, placed at +0.2 s).
-const CUE = [0, 7.2, 13.6, 19, 26.7, 33.05, 38.1, 43.2, 48.2, 54.45, 60];
-const SAID = [0.9, 2.35, 3.2, 4.15];   // when each benefit lands, local to that scene
+// Scene start times (s), from the VO's word timestamps (ElevenLabs Ashraf; audio/mix.sh plays it at 1.141x, +0.2 s).
+const CUE = [0, 6.3, 11.9, 16.65, 23.4, 28.95, 33.4, 37.85, 42.25, 47.7, 52.5, 60];
+const SAID = [0.8, 2.05, 2.8, 3.65];   // when each benefit lands, local to that scene
 
 const TIPS = [
   { title: ['TETAPKAN SUHU', '24–26°C'], note: ['Selesa, dan', 'lebih jimat.'] },
@@ -287,18 +287,34 @@ function cta(ctx, t) {
   kinetic(ctx, 'AMALKAN', 505, 560, 120, '#fff', t, 0.2, { outline: RED, max: 760 });
   kinetic(ctx, 'SECARA', 505, 680, 100, '#fff', t, 0.4, { outline: RED });
   kinetic(ctx, 'KONSISTEN!', 505, 830, 140, YEL, t, 0.6, { outline: RED, max: 800 });
-  [['SIMPAN VIDEO INI', 1100, BLUE, 2], ['FOLLOW UNTUK TIPS LAGI', 1260, INK, 3.35]].forEach(([s, y, c, at]) => pop(ctx, sp(t, at), 505, y + 60, () => {
+  [['SIMPAN VIDEO INI', 1100, BLUE, 1.9], ['FOLLOW UNTUK TIPS LAGI', 1260, INK, 3]].forEach(([s, y, c, at]) => pop(ctx, sp(t, at), 505, y + 60, () => {
     box(ctx, 90, y, 830, 125, 62, c, 22);
     text(ctx, s, 505, y + 82, font(fitSize(ctx, s, 900, D, 750, 56), 900, D), '#fff', 'center');
   }));
   lgMark(ctx, 420, 1440, 40);
 }
 
+function visit(ctx, t) {
+  background(ctx, t);
+  kinetic(ctx, 'UNTUK MAKLUMAT', 505, 390, 96, NAVY, t, 0.1);
+  kinetic(ctx, 'LANJUT', 505, 525, 140, RED, t, 0.4);
+  const card = (y, h, c, at, fn) => pop(ctx, sp(t, at), 505, y + h / 2, () => { box(ctx, 60, y, 890, h, 48, c, 28); fn(); });
+  const line = (s, y, size, c) => text(ctx, s, 505, y, font(fitSize(ctx, s, 900, D, 800, size), 900, D), c, 'center');
+  card(610, 270, BLUE, 1.3, () => { line('SILA LAYARI', 700, 50, YEL); line('lgsubscribe4u.my', 815, 86, '#fff'); });
+  pop(ctx, sp(t, 4.1), 505, 960, () => line('ATAU WALK IN KE', 985, 66, INK));
+  card(1050, 400, '#fff', 4.8, () => {
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(505, 1140, 52, Math.PI * 0.8, Math.PI * 0.2); ctx.lineTo(505, 1225); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(505, 1140, 20, 0, TAU); ctx.fill();
+    line('LG Subscribe', 1320, 88, RED); line('KIPMALL BANGI', 1405, 72, NAVY);
+  });
+}
+
 function scene(ctx, i, t, IMG) {
   if (i === 0) hook(ctx, t, IMG);
   else if (i <= 7) tip(ctx, t, i - 1);
   else if (i === 8) benefits(ctx, t);
-  else cta(ctx, t);
+  else if (i === 9) cta(ctx, t);
+  else visit(ctx, t);
 }
 
 function draw(ctx, u, t, IMG) {
