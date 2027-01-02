@@ -1,0 +1,23 @@
+{
+  "name": "lg-rekrut-raya",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/audio.py",
+    "build": "sh scripts/build.sh"
+  },
+  "dependencies": {
+    "@fontsource/anton": "5.2.5",
+    "@fontsource/montserrat": "5.2.5",
+    "@fontsource/permanent-marker": "5.2.5",
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.3"
+  }
+}
